@@ -25,7 +25,10 @@ namespace Game_Battleship
         private int winCount = 0;
 
         private int lossCount = 0;
-
+        //Added shot counter and highest and lowest shots
+        private int shotsFired = 0;
+        private int lowestWinShots;
+        private int highestWinShots;
         private bool wonGame = false;
 
         private Board targetBoard;
@@ -48,7 +51,25 @@ namespace Game_Battleship
             get { return this.winCount; }
             set { this.winCount = value; }
         }
+        //getters and setters for the shots 
+        public int ShotsFired
+        {
+            get { return this.shotsFired; }
+            set { this.shotsFired = value; }
 
+        }
+        //same for lowest shots
+        public int LowestWinShots
+        {
+            get { return this.lowestWinShots; }
+            set { this.lowestWinShots = value; }
+        }
+        //same for highestshots
+        public int HighestWinShots
+        {
+            get { return this.highestWinShots; }
+            set { this.highestWinShots = value; }
+        }
         public int LossCount
         {
             get { return this.lossCount; }

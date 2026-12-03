@@ -1,0 +1,17 @@
+﻿<Window x:Name="Debug_window" x:Class="Game_Battleship.DebugWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Game_Battleship"
+        mc:Ignorable="d"
+        Title="DebugWindow" Height="450" Width="300">
+    <Grid>
+        <Button x:Name="btnForcePlayer1Win" Content="Force Player 1 Win" Margin="20,35,170,367"/>
+        <Label Content="QOL Admin Debug Panel" Margin="0,0,150,404"/>
+        <Button x:Name="btnForcePlayer2Win" Content="Force Player 2 Win" Margin="20,82,170,319"/>
+        <Button x:Name="btnAutoPlaceShips" Content="Auto Place Ships" Margin="20,133,170,269"/>
+        <Button x:Name="btnRevealBoards" Content="Force Player 1 Win" Margin="20,185,170,217"/>
+
+    </Grid>
+</Window>

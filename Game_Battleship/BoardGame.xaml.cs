@@ -101,7 +101,7 @@ namespace Game_Battleship
             }
         }
 
-        #region create board
+            #region create board
 
         private void createGrid()
         {
@@ -284,13 +284,22 @@ namespace Game_Battleship
 
         private void updateWinLabels()
         {
+            //appending shots to the label
             if (game.PlayerOne is HumanPlayer)
             {
-                playerOneWinCountLabel.Content = $"{game.PlayerOne.Name} \t Wins: {game.PlayerOne.WinCount}";
+                playerOneWinCountLabel.Content = 
+                    $"{game.PlayerOne.Name} " +
+                    $"\t Wins: {game.PlayerOne.WinCount} " +
+                    $"\t Lowest Shot Win: {game.PlayerOne.LowestWinShots}" +
+                    $"\t Highest Shot Win: {game.PlayerOne.HighestWinShots}";
             }
             if (game.PlayerTwo is HumanPlayer)
             {
-                playerTwoWinCountLabel.Content = $"{game.PlayerTwo.Name} \t Wins: {game.PlayerTwo.WinCount}";
+                playerTwoWinCountLabel.Content =
+                    $"{game.PlayerTwo.Name} " +
+                    $"\t Wins: {game.PlayerTwo.WinCount}" +
+                    $"\t Lowest Shot Win: {game.PlayerOne.LowestWinShots}" +
+                    $"\t Highest Shot Win: {game.PlayerOne.HighestWinShots}";
             }
             
         }
@@ -381,7 +390,8 @@ namespace Game_Battleship
                 }
                 else
                 {
-                    Ship hitShip = game.PlayerOne.Ships[tileContents - 1];
+                    ///Discovered a bug where player 1 is able to damage their own ship 
+                    Ship hitShip = game.PlayerTwo.Ships[tileContents - 1];
                     clickedTile.Content = hitShip.Name;
                     clickedTile.Background = Brushes.Red;
                     clickedTile.Foreground = new SolidColorBrush(Color.FromRgb(0, 0, 0));
