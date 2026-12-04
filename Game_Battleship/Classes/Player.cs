@@ -36,12 +36,29 @@ namespace Game_Battleship
 
         private Ship[] ships =
         {
-            new Ship { Name = "Destroyer", Size = 2, Id = 1},
-            new Ship { Name = "Submarine", Size = 3, Id = 2 },
-            new Ship { Name = "Cruiser", Size = 3, Id = 3 },
-            new Ship { Name = "Battleship", Size = 4, Id = 4 },
-            new Ship { Name = "Carrier", Size = 5, Id = 5 }
+            new Ship { Name = "D", Size = 2, Id = 1},
+            new Ship { Name = "S", Size = 3, Id = 2 },
+            new Ship { Name = "C", Size = 3, Id = 3 },
+            new Ship { Name = "B", Size = 4, Id = 4 },
+            new Ship { Name = "AC", Size = 5, Id = 5 }
         };
+
+        private Ship currentShip;
+        private char currentOrientation = 'V';
+
+        public Ship CurrentShip
+        {
+            get { return this.currentShip; }
+            set { this.currentShip = value; }
+        }
+
+        public char CurrentOrientation
+        {
+            get { return this.currentOrientation; }
+            set { this.currentOrientation = value; }
+        }
+
+        //Todo 
 
         public int WinCount
         {

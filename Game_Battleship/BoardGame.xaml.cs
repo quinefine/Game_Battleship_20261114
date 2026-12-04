@@ -36,9 +36,6 @@ namespace Game_Battleship
         
 
         // Creates the counter to allow players to place the ships in a fixed linear order        (TEMPORARY!)
-
-        public int playerOneShipIndex = 0;
-        public int playerTwoShipIndex = 0;
         public int currentShip = 0;
 
         // Creates the labels that hold the win counts
@@ -47,6 +44,7 @@ namespace Game_Battleship
         private Label playerTwoWinCountLabel;
 
         private Button actionButton;
+        //private Button rotateButton; // to be added if button needs to be called
 
 
         private void BoardGameWindow_Loaded(object sender, RoutedEventArgs e)
@@ -75,6 +73,8 @@ namespace Game_Battleship
             // Make concede button, set text, location and tie click event to method
             createActionButton();
             createConcedeButton();
+            CreatePlaceShipButtons(13,1);
+            CreateRotateShipButton();
 
             checkPlayerOne();
         }
@@ -252,6 +252,8 @@ namespace Game_Battleship
 
                     // Names the tile
                     tile.Click += tile_Click;
+                    tile.MouseEnter += tile_Mouse_Enter;
+                    tile.MouseLeave += tile_Mouse_Leave;
 
                     MyGrid.Children.Add(tile);
 
@@ -259,26 +261,43 @@ namespace Game_Battleship
             }
         }
 
-        public void CreatePlaceShipButtons(int rowStart, int colStartLeft, int colStartCenter, int colStartRight)
+        public void CreatePlaceShipButtons(int rowStart, int colStartLeft)
         {
             // this is base implementation for a future feature where players can pick ships
             for (int i = 0; i < 5; i++)
             {
                 Button button = new Button();
                 // Positions the tile within the grid starting in the top left corner
-
                 Grid.SetRow(button, rowStart);
-                Grid.SetColumn(button, colStartLeft + i);
+                Grid.SetColumn(button, colStartLeft + i*2);
+                Grid.SetColumnSpan(button, 2);
                 switch (i)
                 {
-                    case 0: button.Click += setDestroyer_Click; break;
-                    case 1: button.Click += setSubmarine_Click; break;
-                    case 2: button.Click += setCruiser_Click; break;
-                    case 3: button.Click += setBattleShip_Click; break;
-                    case 4: button.Click += setCarrier_Click; break;
+                    case 0: button.Click += setDestroyer_Click; button.Content = "Destroyer (2)"; break;
+                    case 1: button.Click += setSubmarine_Click; button.Content = "Submarine (3)"; break;
+                    case 2: button.Click += setCruiser_Click; button.Content = "Cruiser (3)"; break;
+                    case 3: button.Click += setBattleShip_Click; button.Content = "Battleship (4)"; Grid.SetRow(button, rowStart + 1); Grid.SetColumn(button, colStartLeft + i * 2 - 6); break;
+                    case 4: button.Click += setCarrier_Click; button.Content = "Carrier (5)"; Grid.SetRow(button, rowStart + 1); Grid.SetColumn(button, colStartLeft + i * 2 - 6); break;
                 }
                 MyGrid.Children.Add(button);
+                game.PlayerOne.CurrentShip = game.PlayerOne.Ships[0];
+                game.PlayerTwo.CurrentShip = game.PlayerTwo.Ships[0];
             }
+        }
+
+        public void CreateRotateShipButton()
+        {
+            Button rotate = new Button();
+            rotate.Content = "Rotate";
+
+            Grid.SetRow(rotate, 14);
+            Grid.SetColumn(rotate, 15);
+            Grid.SetColumnSpan(rotate, 2);
+
+            rotate.HorizontalAlignment = HorizontalAlignment.Center;
+            MyGrid.Children.Add(rotate);
+            rotate.Click += btnRotate_Click;
+            //rotateButton = rotate; // to be added if button needs to be called
         }
         #endregion
 
@@ -313,7 +332,7 @@ namespace Game_Battleship
             return done;
         }
 
-        #region other click events
+        #region click events
 
         private async void tile_Click(object sender, RoutedEventArgs e)
         {
@@ -323,55 +342,68 @@ namespace Game_Battleship
             int row = clickedTile.AlphabetToNumber(clickedTile.YLocation) - 1;
             int column = int.Parse(clickedTile.XLocation) - 1;
 
-            Ship ship;
+            Ship ship = game.PlayerOne.CurrentShip;
 
             Board currentBoard;
             // Select the player and their next ship from the clicked ocean board
 
             if (clickedTile.Location == "playerOneOcean" && game.PlayerOne is HumanPlayer && game.getGameState() == "Player 1 placing")
             {
-                if (playerOneShipIndex < 5)
+                bool allShipsPlaced = true;
+                foreach (Ship s in game.PlayerOne.Ships)
                 {
-                    if (game.PlayerOne.PlaceShip(game.PlayerOne.OceanBoard, game.PlayerOne.Ships[playerOneShipIndex], row, column))
+                    if (s.IsPlaced != true)
                     {
-                        playerOneShipIndex++;
+                        allShipsPlaced = false;
+                    }
+                }
+                if (allShipsPlaced)
+                {
+                    MessageBox.Show("you already placed all your ships");
+                }
+                else
+                {
+                    ship.Orientation = game.PlayerOne.CurrentOrientation;
+                    if (game.PlayerOne.PlaceShip(game.PlayerOne.OceanBoard, ship, row, column))
+                    {
                         if (CheckPlacePhaseEnd(game.PlayerOne))
                         {
                             actionButton.IsEnabled = true;
                         }
                     }
                 }
-                else
-                {
-                    MessageBox.Show("you already placed all your ships");
-                }
             }
 
             else if (clickedTile.Location == "playerTwoOcean" && game.PlayerTwo is HumanPlayer && game.getGameState() == "Player 2 placing")
             {
-                if (playerTwoShipIndex < 5)
+                bool allShipsPlaced = true;
+                foreach (Ship s in game.PlayerTwo.Ships)
                 {
-                    if (game.PlayerTwo.PlaceShip(game.PlayerTwo.OceanBoard, game.PlayerTwo.Ships[playerTwoShipIndex], row, column))
+                    if (s.IsPlaced != true)
                     {
-                        playerTwoShipIndex++;
+                        allShipsPlaced = false;
+                    }
+                }
+                if (allShipsPlaced)
+                {
+                    MessageBox.Show("you already placed all your ships");
+                }
+                else
+                {
+                    ship.Orientation = game.PlayerTwo.CurrentOrientation;
+                    if (game.PlayerTwo.PlaceShip(game.PlayerTwo.OceanBoard, ship, row, column))
+                    {
                         if (CheckPlacePhaseEnd(game.PlayerTwo))
                         {
                             actionButton.IsEnabled = true;
                         }
                     }
                 }
-
-                else
-                {
-                    MessageBox.Show("you already placed all your ships");
-                }
             }
             //TODO FUNCTIONALITY: need to reflect hitships on the opponents oceanboard, need a time delay after player 2 is done placing ships
             else if (clickedTile.Location == "playerOneTarget" && game.getGameState() == "Player 1 attacking")
             {
-
                 int tileContents;
-                currentBoard = game.PlayerOne.TargetBoard;
                 tileContents = game.PlayerTwo.OceanBoard.GetCoordinateValue(row, column);
                 if (tileContents == 0) // 0 is water
                 {
@@ -385,6 +417,8 @@ namespace Game_Battleship
                     clickedTile.Content = hitShip.Name;
                     clickedTile.Background = Brushes.Red;
                     clickedTile.Foreground = new SolidColorBrush(Color.FromRgb(0, 0, 0));
+                    game.PlayerTwo.OceanBoard.getTile(row, column).Background = Brushes.Red;
+                    game.PlayerTwo.OceanBoard.getTile(row, column).Foreground = new SolidColorBrush(Color.FromRgb(0, 0, 0));
                     hitShip.UpdateDamage();
                     int sunkShips = 0;
                     foreach (Ship s in game.PlayerOne.Ships)
@@ -419,7 +453,6 @@ namespace Game_Battleship
             else if (clickedTile.Location == "playerTwoTarget" && game.getGameState() == "Player 2 attacking")
             {
                 int tileContents;
-                currentBoard = game.PlayerTwo.TargetBoard;
                 tileContents = game.PlayerOne.OceanBoard.GetCoordinateValue(row, column);
                 if (tileContents == 0)
                 {
@@ -433,6 +466,8 @@ namespace Game_Battleship
                     clickedTile.Content = hitShip.Name;
                     clickedTile.Background = Brushes.Red;
                     clickedTile.Foreground = new SolidColorBrush(Color.FromRgb(0, 0, 0));
+                    game.PlayerOne.OceanBoard.getTile(row, column).Background = Brushes.Red;
+                    game.PlayerOne.OceanBoard.getTile(row, column).Foreground = new SolidColorBrush(Color.FromRgb(0, 0, 0));
                     hitShip.UpdateDamage();
                     int sunkShips = 0;
                     foreach (Ship s in game.PlayerTwo.Ships)
@@ -455,12 +490,202 @@ namespace Game_Battleship
                     }
                 }
 
-                await Task.Delay(TimeSpan.FromSeconds(1.3));
                 game.setGameState("Inbetween 2");
+                await Task.Delay(TimeSpan.FromSeconds(1.3));
                 actionButton.IsEnabled = true;
                 actionButton.Content = "Show Board";
                 changePlayerTwoVisibility();
                 clickedTile.Click -= tile_Click;
+            }
+        }
+
+        private void tile_Mouse_Enter(object sender, MouseEventArgs e)
+        {
+            Tile hoveredTile = (Tile)sender;
+            int size = 100; //100 should never actually be used, placeholder value
+            bool flaggyMcFlaggerton = false;
+            char orientation = 'V';
+            int row = hoveredTile.AlphabetToNumber(hoveredTile.YLocation);
+            int col = int.Parse(hoveredTile.XLocation);
+            bool isValidSpot = true ;
+            Board currentBoard = null;
+            //todo come back after implementation of choosing ships to place
+            if (hoveredTile.Location == "playerOneOcean" && game.getGameState() == "Player 1 placing")
+            {
+                size = game.PlayerOne.CurrentShip.Size;
+                orientation = game.PlayerOne.CurrentOrientation;
+                currentBoard = game.PlayerOne.OceanBoard;
+                flaggyMcFlaggerton = true;
+            }
+            else if (hoveredTile.Location == "playerTwoOcean" && game.getGameState() == "Player 2 placing")
+            {
+                size = game.PlayerTwo.CurrentShip.Size;
+                orientation = game.PlayerTwo.CurrentOrientation;
+                currentBoard = game.PlayerTwo.OceanBoard;
+                flaggyMcFlaggerton = true;
+            }
+            if (flaggyMcFlaggerton)
+            {
+                if (orientation == 'H')
+                {
+                    // Makes sure the ship is placed within the board radius
+                    if (col + (size - 1) > 10)
+                    {
+                        isValidSpot = false;
+                    }
+
+                    // Checks if the space is already taken up by a ship
+                    for (int i = 0; i < size; i++)
+                    {
+                        if (isValidSpot)
+                        {
+                            if (currentBoard.GetCoordinateValue(row - 1, col + i - 1) != 0 && currentBoard.GetCoordinateValue(row, col + i) != currentShip + 1)
+                            {
+                                isValidSpot = false;
+                            }
+                        }
+                    }
+
+                    // If ship spot is valid place ship
+
+                    if (isValidSpot)
+                    {
+                        for (int i = 0; i < size; i++)
+                        {
+                            currentBoard.getTile(row - 1, col + i - 1).Background = new SolidColorBrush(Color.FromRgb(190, 230, 253));
+                        }
+                    }
+                }
+                else
+                {
+                    // Makes sure the ship is placed within the board radius
+
+                    if (orientation == 'V')
+                    {
+                        if (row + (size - 1) > 10)
+                        {
+                            isValidSpot = false;
+                        }
+
+                        // Checks if the space is already taken up by a ship
+                        for (int i = 0; i < size; i++)
+                        {
+                            if (isValidSpot)
+                            {
+                                if (currentBoard.GetCoordinateValue(row + i - 1, col - 1) != 0 && currentBoard.GetCoordinateValue(row, col + i) != currentShip + 1)
+                                {
+                                    isValidSpot = false;
+                                }
+                            }
+                        }
+
+                        //if ship spot is valid place ship
+                        if (isValidSpot)
+                        {
+                            for (int i = 0; i < size; i++)
+                            {
+                                currentBoard.getTile(row + i - 1, col - 1).Background = new SolidColorBrush(Color.FromRgb(190, 230, 253));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private void tile_Mouse_Leave(object sender, MouseEventArgs e)
+        {
+            Tile hoveredTile = (Tile)sender;
+            //int size = 100; //100 should never actually be used, placeholder value
+            //bool flaggyMcFlaggerton = false;
+            //char orientation = 'V';
+            //int row = hoveredTile.AlphabetToNumber(hoveredTile.YLocation);
+            //int col = int.Parse(hoveredTile.XLocation);
+            //bool isValidSpot = true;
+            Board currentBoard = null;
+            ////todo come back after implementation of choosing ships to place
+            if (hoveredTile.Location == "playerOneOcean" && game.getGameState() == "Player 1 placing")
+            {
+            //    size = game.PlayerOne.CurrentShip.Size;
+            //    orientation = game.PlayerOne.CurrentOrientation;
+                currentBoard = game.PlayerOne.OceanBoard;
+            //    flaggyMcFlaggerton = true;
+            }
+            else if (hoveredTile.Location == "playerTwoOcean" && game.getGameState() == "Player 2 placing")
+            {
+            //    size = game.PlayerTwo.CurrentShip.Size;
+            //    orientation = game.PlayerTwo.CurrentOrientation;
+                currentBoard = game.PlayerTwo.OceanBoard;
+            //    flaggyMcFlaggerton = true;
+            }
+            //if (flaggyMcFlaggerton)
+            //{
+            //    if (orientation == 'H')
+            //    {
+            //        // Makes sure the ship is placed within the board radius
+            //        if (col + (size - 1) > 10)
+            //        {
+            //            isValidSpot = false;
+            //        }
+
+            //        // Checks if the space is already taken up by a ship
+            //        for (int i = 0; i < size; i++)
+            //        {
+            //            if (isValidSpot)
+            //            {
+            //                if (currentBoard.GetCoordinateValue(row - 1, col + i - 1) != 0)
+            //                {
+            //                    isValidSpot = false;
+            //                }
+            //            }
+            //        }
+
+            //        // If ship spot is valid place ship
+
+            //        if (isValidSpot)
+            //        {
+            //            for (int i = 0; i < size; i++)
+            //            {
+            //                currentBoard.getTile(row - 1, col + i - 1).Background = Brushes.Aqua;
+            //            }
+            //        }
+            //    }
+            //    else
+            //    {
+            //        // Makes sure the ship is placed within the board radius
+
+            //        if (orientation == 'V')
+            //        {
+            //            if (row + (size - 1) > 10)
+            //            {
+            //                isValidSpot = false;
+            //            }
+
+            //            // Checks if the space is already taken up by a ship
+            //            for (int i = 0; i < size; i++)
+            //            {
+            //                if (isValidSpot)
+            //                {
+            //                    if (currentBoard.GetCoordinateValue(row + i - 1, col - 1) != 0)
+            //                    {
+            //                        isValidSpot = false;
+            //                    }
+            //                }
+            //            }
+
+            //            //if ship spot is valid place ship
+            //            if (isValidSpot)
+            //            {
+            //                for (int i = 0; i < size; i++)
+            //                {
+            //                    currentBoard.getTile(row + i - 1, col - 1).Background = Brushes.Aqua;
+            //                }
+            //            }
+            //        }
+            //    }
+            //}
+            foreach (Tile t in currentBoard.Tiles)
+            {
+                t.Background = Brushes.Aqua;
             }
         }
 
@@ -490,7 +715,7 @@ namespace Game_Battleship
             updateWinLabels();
         }
 
-        private void btnAction_Click(object sender, RoutedEventArgs e)
+        private async void btnAction_Click(object sender, RoutedEventArgs e)
         {
             switch (game.getGameState())
             {
@@ -504,8 +729,9 @@ namespace Game_Battleship
                 case "Player 2 placing":
                     game.setGameState("Player 1 attacking");
                     actionButton.Content = "Show board";
-                    changePlayerOneVisibility();
                     changePlayerTwoVisibility();
+                    await Task.Delay(TimeSpan.FromSeconds(1.3));
+                    changePlayerOneVisibility();
                     break;
                 //case "Player 1 attacking":
                 //    game.setGameState("Inbetween 1");
@@ -529,33 +755,95 @@ namespace Game_Battleship
             actionButton.IsEnabled = false;
         }
 
+        private void btnRotate_Click(object sender, RoutedEventArgs e)
+        {
+            if (game.getGameState() == "Player 1 placing")
+            {
+                if (game.PlayerOne.CurrentOrientation == 'V')
+                {
+                    game.PlayerOne.CurrentOrientation = 'H';
+                }
+                else
+                {
+                    game.PlayerOne.CurrentOrientation = 'V';
+                }
+            }
+
+            if (game.getGameState() == "Player 2 placing")
+            {
+                if (game.PlayerTwo.CurrentOrientation == 'V')
+                {
+                    game.PlayerTwo.CurrentOrientation = 'H';
+                }
+                else
+                {
+                    game.PlayerTwo.CurrentOrientation = 'V';
+                }
+            }
+        }
+
         #endregion
 
         #region setShipButtons
 
         private void setDestroyer_Click(object sender, RoutedEventArgs e)
         {
-            currentShip = 0;
+            if (game.getGameState() == "Player 1 placing")
+            {
+                game.PlayerOne.CurrentShip = game.PlayerOne.Ships[0];
+            }
+            else if (game.getGameState() == "Player 2 placing")
+            {
+                game.PlayerTwo.CurrentShip = game.PlayerTwo.Ships[0];
+            }
         }
 
         private void setSubmarine_Click(object sender, RoutedEventArgs e)
         {
-            currentShip = 1;
+            if (game.getGameState() == "Player 1 placing")
+            {
+                game.PlayerOne.CurrentShip = game.PlayerOne.Ships[1];
+            }
+            else if (game.getGameState() == "Player 2 placing")
+            {
+                game.PlayerTwo.CurrentShip = game.PlayerTwo.Ships[1];
+            }
         }
 
         private void setCruiser_Click(object sender, RoutedEventArgs e)
         {
-            currentShip = 2;
+            if (game.getGameState() == "Player 1 placing")
+            {
+                game.PlayerOne.CurrentShip = game.PlayerOne.Ships[2];
+            }
+            else if (game.getGameState() == "Player 2 placing")
+            {
+                game.PlayerTwo.CurrentShip = game.PlayerTwo.Ships[2];
+            }
         }
 
         private void setBattleShip_Click(object sender, RoutedEventArgs e)
         {
-            currentShip = 3;
+            if (game.getGameState() == "Player 1 placing")
+            {
+                game.PlayerOne.CurrentShip = game.PlayerOne.Ships[3];
+            }
+            else if (game.getGameState() == "Player 2 placing")
+            {
+                game.PlayerTwo.CurrentShip = game.PlayerTwo.Ships[3];
+            }
         }
 
         private void setCarrier_Click(object sender, RoutedEventArgs e)
         {
-            currentShip = 4;
+            if (game.getGameState() == "Player 1 placing")
+            {
+                game.PlayerOne.CurrentShip = game.PlayerOne.Ships[4];
+            }
+            else if (game.getGameState() == "Player 2 placing")
+            {
+                game.PlayerTwo.CurrentShip = game.PlayerTwo.Ships[4];
+            }
         }
 
         #endregion

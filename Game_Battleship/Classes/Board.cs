@@ -27,6 +27,11 @@ namespace Game_Battleship
                 return coordinates[row, col];
             }
 
+            public int[,] Coordinates
+            {
+                get { return this.coordinates; }
+            }
+
         //Show team coordinateLabels array
 
         private Tile[,] tiles = new Tile[10, 10];
@@ -37,6 +42,11 @@ namespace Game_Battleship
             public Tile getTile(int x, int y)
             {
                 return tiles[x, y];
+            }
+
+            public Tile[,] Tiles
+            {
+                get { return this.tiles; }
             }
         private Label[,] labels = new Label[2, 10];
         private Label title;

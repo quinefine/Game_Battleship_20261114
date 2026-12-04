@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Media;
 
 namespace Game_Battleship
 {
@@ -28,7 +29,7 @@ namespace Game_Battleship
                 {
                     if (isValidSpot)
                     {
-                        if (oceanBoard.GetCoordinateValue(row + i, column) != 0)
+                        if (oceanBoard.GetCoordinateValue(row + i, column) != 0 && oceanBoard.GetCoordinateValue(row + i, column) != ship.Id)
                         {
                             isValidSpot = false;
                             MessageBox.Show("Can't place ship here!\n\nSpot is taken by another ship.");
@@ -39,11 +40,32 @@ namespace Game_Battleship
                 //if ship spot is valid place ship
                 if (isValidSpot)
                 {
+                    if (ship.IsPlaced)
+                    {
+                        int ro = 0;
+                        int co = 0;
+                        foreach (int c in oceanBoard.Coordinates)
+                        {
+                            if (c == ship.Id)
+                            {
+                                oceanBoard.SetCoordinates(ro, co, 0);
+                                oceanBoard.getTile(ro, co).Content = "";
+                                oceanBoard.getTile(ro, co).IsEnabled = true;
+                            }
+                            co++;
+                            if (co == 10)
+                            {
+                                co = 0;
+                                ro++;
+                            }
+                        }
+                    }
                     for (int i = 0; i < ship.Size; i++)
                     {
                         oceanBoard.SetCoordinates(row + i, column, ship.Id);
                         oceanBoard.getTile(row + i, column).Content = ship.Name;
                         ship.IsPlaced = true;
+                        oceanBoard.getTile(row + i, column).Background = Brushes.Aqua;
                     }
                 }
             }
@@ -63,7 +85,7 @@ namespace Game_Battleship
                 {
                     if (isValidSpot)
                     {
-                        if (oceanBoard.GetCoordinateValue(row, column + i) != 0)
+                        if (oceanBoard.GetCoordinateValue(row, column + i) != 0 && oceanBoard.GetCoordinateValue(row, column + i) != ship.Id)
                         {
                             isValidSpot = false;
                             MessageBox.Show("Can't place ship here!\n\nSpot is taken by another ship.");
@@ -75,11 +97,33 @@ namespace Game_Battleship
 
                 if (isValidSpot)
                 {
+                    if (ship.IsPlaced)
+                    {
+                        int ro = 0;
+                        int co = 0;
+                        foreach (int c in oceanBoard.Coordinates)
+                        {
+                            if (c == ship.Id)
+                            {
+                                oceanBoard.SetCoordinates(ro, co, 0);
+                                oceanBoard.getTile(ro, co).Content = "";
+                                oceanBoard.getTile(ro, co).IsEnabled = true;
+                            }
+                            co++;
+                            if (co == 10)
+                            {
+                                co = 0;
+                                ro++;
+                            }
+                        }
+                    }
                     for (int i = 0; i < ship.Size; i++)
                     {
                         oceanBoard.SetCoordinates(row, column + i, ship.Id);
                         oceanBoard.getTile(row, column + i).Content = ship.Name;
                         ship.IsPlaced = true;
+                        oceanBoard.getTile(row, column + i).Background = Brushes.Aqua;
+
                     }
                 }
             }
