@@ -5,6 +5,251 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Game_Battleship"
         mc:Ignorable="d"
-        Title="BoardGame" Height="800" Width="1000" Loaded="BoardGameWindow_Loaded">
-    <Grid x:Name="MyGrid"/>
+        Title="Battleship" 
+        Height="780"
+        Width="1120" 
+        Loaded="BoardGameWindow_Loaded" 
+        Background="#FF0F172A" 
+        Foreground="#F8FAFC" 
+        WindowStartupLocation="CenterScreen" >
+    <Grid x:Name="MyGrid" Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <!--Grid properties-->
+        <Border Grid.Row="0"
+                Margin="4,0,4,3" 
+                BorderBrush="#334155" 
+                Background="#1E293B" 
+                BorderThickness="1" 
+                CornerRadius="2" 
+                Padding="14,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <!--Setting columns-->
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!--header textblocks TODO: CHANGE [PLAYER] on turn!-->
+                <TextBlock x:Name="txtP1Header" 
+                               Grid.Column="0"
+                               Text="Player 1 [PLAYING]"/>
+                <TextBlock x:Name="txtStatusBanner"
+                               Grid.Column="1"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontWeight="Bold"
+                               Text="Player 1: Place Ships"/>
+                <TextBlock x:Name="txtP2Header"
+                           Grid.Column="2"
+                           HorizontalAlignment="Right"
+                           TextAlignment="Right"
+                           Text="Player 2"/>
+
+
+            </Grid>
+        </Border>
+        <!--This is the main battle screen holder of the target window
+        and player ocean.-->
+        <Grid Grid.Row="1"
+              Margin="4,5,4,8" >
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="315" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0"
+                        Margin="0,0,10,0" 
+                        BorderBrush="#334155"
+                        Background="#1E293B"
+                        BorderThickness="1"
+                        CornerRadius="2"
+                        Padding="14,8">
+                <Grid>
+                    <!--Auto is 大切 cause it will scale with window DONT CHANGE-->
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <!--This is where the player can see the grids plan on duplicating this in debug to see other player simultaneously-->
+                    <TextBlock x:Name="txtTargetHeading"
+                               Grid.Row="0"
+                               HorizontalAlignment="Center"
+                               FontWeight="Bold"
+                               Foreground="Orange"
+                               Text="TARGET GRID"/>
+                    <Separator Background ="CadetBlue"
+                                   Grid.Row="2" />
+                    <TextBlock
+                               Padding="10,0"
+                               Background="#1E293B"
+                               Grid.Row="2"
+                               HorizontalAlignment="Center"
+                               FontWeight="Bold"
+                               Foreground="CadetBlue"
+                               Text="YOUR OCEAN"/>
+                    <!--hitting the griddy-->
+                    <!--P2s grid is collapsed here to remove it from the UI-->
+                    <Grid x:Name="P1TargetGrid"
+                              Grid.Row="1"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+                    <Grid x:Name="P2TargetGrid"
+                              Grid.Row="1"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Visibility="Collapsed"/>
+                    <Grid x:Name="P1OceanGrid"
+                              Grid.Row="3"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+                    <Grid x:Name="P2OceanGrid"
+                              Grid.Row="3"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Visibility="Collapsed"/>
+                    <!--Game start user places ships!-->
+                    <Border x:Name="TargetLockBadge"
+                                Grid.Row="1"
+                                Background="#0F172A"
+                                BorderBrush="#475569"
+                                BorderThickness="1"
+                                Padding="14,8"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="24,18,0,0">
+                        <TextBlock Text="TARGET GRID LOCKED - Place 5 ships below"
+                                       FontWeight="Bold"/>
+                    </Border>
+                    <!--A curtain, that will obscure the screen so the seat 
+                        can be swapped in 2 player No need for feature against cpu-->
+                    <Border x:Name="PrivacyOverlay"
+                                Grid.Row="0"
+                                Grid.RowSpan="4"
+                                Background="#0F172A"
+                                Visibility="Collapsed">
+                        <TextBlock x:Name="txtPrivacyMsg"
+                                       Text="PASS CONTROL TO PLAYER 2"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="#06B6D4"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       TextAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </Border>
+            <!--right panel with ship info currently afloat, or sunk.... switch seats button will go here-->
+            <Border Grid.Column="1"
+                        BorderBrush="#334155"
+                        Background="#1E293B"
+                        BorderThickness="1"
+                        CornerRadius="2"
+                        Padding="14,8"
+                        Margin="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <!--field names here.. will swap with logic in 2p mode.-->
+                    <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                        <TextBlock x:Name="txtEnemyShipsTitle" Text="ENEMY SHIPS (0 / 5 SUNK)" FontWeight="Bold" Foreground="Orange"/>
+                        <StackPanel x:Name="EnemyShipsPanel" Margin="0,4,0,8"/>
+                        <TextBlock x:Name="txtYourFleetTitle" Text="YOUR FLEET (5 / 5 AFLOAT)" FontWeight="Bold" Foreground="CadetBlue"/>
+                        <StackPanel x:Name="YourFleetPanel" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <!--NEW Ship placement panel, will be able to preview ship and its orientation-->
+                    <Grid x:Name="ShipPlacementPanel" Grid.Row="1" Margin="0,0,0,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="txtShipPreview"
+                                   Grid.Row="0"
+                                   Text="SHIP PLACEMENT - Destroyer (2) [V]"
+                                   FontWeight="Bold"
+                                   Foreground="#F8FAFC"
+                                   Margin="0,0,0,6"/>
+                        <Border Grid.Row="1"
+                                Background="#0F172A"
+                                BorderBrush="#334155"
+                                BorderThickness="1"
+                                Padding="8"
+                                Margin="0,0,0,8">
+                            <StackPanel x:Name="ShipBlueprintPanel"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"/>
+                        </Border>
+                        <!--rotate ship and random ship placement TODO
+                        Integrate and imrove Landon Random Ship-->
+                        <StackPanel Grid.Row="2">
+                            <Button x:Name="btnRotateShip"
+                                    Content="Rotate Ship"
+                                    Height="30"
+                                    FontWeight="Bold"
+                                    BorderThickness="1"
+                                    Background="#0F172A"
+                                    Foreground="#F8FAFC"
+                                    BorderBrush="#475569"
+                                    Margin="0,0,0,6"/>
+                            <Button x:Name="btnPlaceRandomly"
+                                    Content="Place Randomly"
+                                    Height="30"
+                                    FontWeight="Bold"
+                                    BorderThickness="1"
+                                    Background="#0E7490"
+                                    Foreground="#F8FAFC"
+                                    BorderBrush="#06B6D4"
+                                    Margin="0,0,0,6"/>
+                            <Button x:Name="btnClearBoard"
+                                    Content="Clear Board"
+                                    Height="30"
+                                    FontWeight="Bold"
+                                    BorderThickness="1"
+                                    Background="#0F172A"
+                                    Foreground="Red"
+                                    BorderBrush="#475569"/>
+                        </StackPanel>
+                    </Grid>
+                    <!--Log that will also serve as chat so when debugging admin commands can work-->
+                    <DockPanel x:Name="CombatLogPanel"
+                               Grid.Row="1"
+                               Margin="0,0,0,8"
+                               Visibility="Collapsed">
+                        <!--holds accuracy statistics (ui needed space filled :()-->
+                        <TextBlock x:Name="txtCombatLogHeader"
+                                   DockPanel.Dock="Top"
+                                   Text="COMBAT LOG  (0% ACC)"
+                                   FontWeight="Bold"
+                                   Foreground="#F59E0B"
+                                   Margin="0,0,0,6"/>
+                        <ListBox x:Name="lstCombatLog"
+                                 Background="#0F172A"
+                                 BorderBrush="#334155"
+                                 Foreground="#F8FAFC"
+                                 FontFamily="Consolas"
+                                 FontSize="11"/>
+                    </DockPanel>
+                    <Button x:Name="btnPrimaryTurn"
+                            Grid.Row="2"
+                            Content="DONE PLACING SHIPS"
+                            Height="36"
+                            FontWeight="Bold"
+                            BorderThickness="1"
+                            Background="#F59E0B"
+                            Foreground="#0F172A"
+                            BorderBrush="#D97706"
+                            IsEnabled="False"/>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Grid>
 </Window>

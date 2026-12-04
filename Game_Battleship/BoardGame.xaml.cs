@@ -284,7 +284,7 @@ namespace Game_Battleship
 
         private void updateWinLabels()
         {
-            //appending shots to the label
+            //appending shots to the label  
             if (game.PlayerOne is HumanPlayer)
             {
                 playerOneWinCountLabel.Content = 
