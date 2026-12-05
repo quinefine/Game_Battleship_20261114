@@ -251,5 +251,55 @@
             </Border>
 
         </Grid>
+        <!--Footer, clone of top bar with edits--> 
+        <Border Grid.Row="2"
+                Margin="4,0,4,0"
+                BorderBrush="#334155"
+                Background="#1E293B"
+                BorderThickness="1"
+                CornerRadius="2"
+                Padding="14,8">
+            <DockPanel LastChildFill="False">
+                <TextBlock x:Name="txtFooterStats"
+                           DockPanel.Dock="Left"
+                           VerticalAlignment="Center"
+                           Foreground="#94A3B8"
+                           Text="Mode: Multiplayer | Best Win (Lo): -- | Longest Win (Hi): --"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="btnRules"
+                            Content="Rules"
+                            Padding="12,4"
+                            Background="#0F172A"
+                            Foreground="#F8FAFC"
+                            BorderBrush="#475569"
+                            BorderThickness="1"
+                            Margin="8,0,0,0"/>
+                    <Button x:Name="btnScoreboard"
+                            Content="Scoreboard"
+                            Padding="12,4"
+                            Background="#0F172A"
+                            Foreground="#F8FAFC"
+                            BorderBrush="#475569"
+                            BorderThickness="1"
+                            Margin="8,0,0,0"/>
+                    <Button x:Name="btnNewGame"
+                            Content="New Game"
+                            Padding="12,4"
+                            Background="#0F172A"
+                            Foreground="#F8FAFC"
+                            BorderBrush="#475569"
+                            BorderThickness="1"
+                            Margin="8,0,0,0"/>
+                    <Button x:Name="btnConcede"
+                            Content="Concede"
+                            Padding="12,4"
+                            Background="#0F172A"
+                            Foreground="Red"
+                            BorderBrush="#991B1B"
+                            BorderThickness="1"
+                            Margin="8,0,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>

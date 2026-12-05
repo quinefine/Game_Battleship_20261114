@@ -15,6 +15,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using static System.Collections.Specialized.BitVector32;
 
 namespace Game_Battleship
 {
@@ -32,8 +33,8 @@ namespace Game_Battleship
         // Creates a new game object
 
         Game game = new Game("Player 1 placing");
-        
-        
+
+
 
         // Creates the counter to allow players to place the ships in a fixed linear order        (TEMPORARY!)
 
@@ -51,30 +52,20 @@ namespace Game_Battleship
 
         private void BoardGameWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            
-            // set up rows and columns
 
-            createGrid();
-
-            // Creates the labels above the boards that will manage the scoring
-
-            createWinCountLabels();
 
             updateWinLabels();
 
             // Creates the 4 boards required to play battleship
 
-            CreateBoard("playerOneOcean", "Player 1 Ocean", 3, 1, game.PlayerOne.OceanBoard);
-            CreateBoard("playerTwoOcean","Player 2 Ocean" , 3, 13, game.PlayerTwo.OceanBoard);
+            CreateBoard("playerOneOcean",P1OceanGrid,game.PlayerOne.OceanBoard,false);
+            CreateBoard("playerTwoOcean", P2OceanGrid, game.PlayerTwo.OceanBoard, false);
 
-            CreateBoard("playerOneTarget", "Player 1 Target", 17, 1, game.PlayerOne.TargetBoard);
-            CreateBoard("playerTwoTarget", "Player 2 Target", 17, 13, game.PlayerTwo.TargetBoard);
-
-            changePlayerTwoVisibility();
-
-            // Make concede button, set text, location and tie click event to method
-            createActionButton();
-            createConcedeButton();
+            CreateBoard("playerOneTarget", P1TargetGrid, game.PlayerOne.TargetBoard, true);
+            CreateBoard("playerTwoTarget", P2TargetGrid, game.PlayerTwo.TargetBoard, true);
+            actionButton = btnPrimaryTurn;
+            btnPrimaryTurn.Click += btnAction_Click;
+            btnConcede.Click += btnConcede_Click;
 
             checkPlayerOne();
         }
@@ -101,20 +92,7 @@ namespace Game_Battleship
             }
         }
 
-            #region create board
 
-        private void createGrid()
-        {
-            for (int i = 0; i < 30; i++)
-            {
-                MyGrid.RowDefinitions.Add(new RowDefinition());
-            }
-
-            for (int i = 0; i < 24; i++)
-            {
-                MyGrid.ColumnDefinitions.Add(new ColumnDefinition());
-            }
-        }
 
         private void createWinCountLabels()
         {
@@ -165,28 +143,24 @@ namespace Game_Battleship
             action.Click += btnAction_Click;
             actionButton = action;
         }
-
-        public void CreateBoard(string boardName, string boardTitle, int rowStart, int colStart, Board currentBoard)
+        //updating parameters because now it is a ui element instead in the xmal 
+        //labels above each board are in ui
+        //copied loops from 99 here
+        public void CreateBoard(string boardName, Grid container, Board currentBoard, bool isTarget)
         {
-
-            // Creates appropriate label above each board
-
-            Label title = new Label();
-
-            title.Content = boardTitle;
-            title.HorizontalContentAlignment = HorizontalAlignment.Center;
-            
-            //when rowStart is passed as a 0, it doesn't show the labels, when rowStart is passed as 1 then subtracted by 1, they show up
-            
-            Grid.SetRow(title, rowStart - 2);             
-            Grid.SetColumn(title, colStart);
-            Grid.SetColumnSpan(title, 10);
-
-            MyGrid.Children.Add(title);
-
-            currentBoard.setTitle(title);
-
             // Generates the row letter coordinates (A-J)
+            //generates the grid
+            //adding gridlength
+            container.RowDefinitions.Add
+            for (int i = 0; i < 30; i++)
+            {
+                MyGrid.RowDefinitions.Add(new RowDefinition());
+            }
+
+            for (int i = 0; i < 24; i++)
+            {
+                MyGrid.ColumnDefinitions.Add(new ColumnDefinition());
+            }
 
             for (int r = 0; r < 10; r++)
             {
@@ -199,8 +173,8 @@ namespace Game_Battleship
 
                 Grid.SetRow(rowLetter, rowStart + r);
                 Grid.SetColumn(rowLetter, colStart - 1);
-
-                MyGrid.Children.Add(rowLetter);
+            
+        MyGrid.Children.Add(rowLetter);
 
                 currentBoard.addLabel(rowLetter, false, r);
 
@@ -287,7 +261,7 @@ namespace Game_Battleship
             //appending shots to the label  
             if (game.PlayerOne is HumanPlayer)
             {
-                playerOneWinCountLabel.Content = 
+                playerOneWinCountLabel.Content =
                     $"{game.PlayerOne.Name} " +
                     $"\t Wins: {game.PlayerOne.WinCount} " +
                     $"\t Lowest Shot Win: {game.PlayerOne.LowestWinShots}" +
@@ -301,7 +275,7 @@ namespace Game_Battleship
                     $"\t Lowest Shot Win: {game.PlayerOne.LowestWinShots}" +
                     $"\t Highest Shot Win: {game.PlayerOne.HighestWinShots}";
             }
-            
+
         }
 
         private bool CheckPlacePhaseEnd(Player player)
