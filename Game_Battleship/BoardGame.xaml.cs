@@ -342,13 +342,14 @@ namespace Game_Battleship
             int row = clickedTile.AlphabetToNumber(clickedTile.YLocation) - 1;
             int column = int.Parse(clickedTile.XLocation) - 1;
 
-            Ship ship = game.PlayerOne.CurrentShip;
+            Ship ship;
 
             Board currentBoard;
             // Select the player and their next ship from the clicked ocean board
 
             if (clickedTile.Location == "playerOneOcean" && game.PlayerOne is HumanPlayer && game.getGameState() == "Player 1 placing")
             {
+                ship = game.PlayerOne.CurrentShip;
                 bool allShipsPlaced = true;
                 foreach (Ship s in game.PlayerOne.Ships)
                 {
@@ -376,6 +377,7 @@ namespace Game_Battleship
 
             else if (clickedTile.Location == "playerTwoOcean" && game.PlayerTwo is HumanPlayer && game.getGameState() == "Player 2 placing")
             {
+                ship = game.PlayerTwo.CurrentShip;
                 bool allShipsPlaced = true;
                 foreach (Ship s in game.PlayerTwo.Ships)
                 {
@@ -539,7 +541,7 @@ namespace Game_Battleship
                     {
                         if (isValidSpot)
                         {
-                            if (currentBoard.GetCoordinateValue(row - 1, col + i - 1) != 0 && currentBoard.GetCoordinateValue(row, col + i) != currentShip + 1)
+                            if (currentBoard.GetCoordinateValue(row - 1, col + i - 1) != 0 && currentBoard.GetCoordinateValue(row - 1, col + i -1) != currentShip + 1)
                             {
                                 isValidSpot = false;
                             }
@@ -572,7 +574,7 @@ namespace Game_Battleship
                         {
                             if (isValidSpot)
                             {
-                                if (currentBoard.GetCoordinateValue(row + i - 1, col - 1) != 0 && currentBoard.GetCoordinateValue(row, col + i) != currentShip + 1)
+                                if (currentBoard.GetCoordinateValue(row + i - 1, col - 1) != 0 && currentBoard.GetCoordinateValue(row + i - 1, col - 1) != currentShip + 1)
                                 {
                                     isValidSpot = false;
                                 }
@@ -596,7 +598,7 @@ namespace Game_Battleship
         {
             Tile hoveredTile = (Tile)sender;
             //int size = 100; //100 should never actually be used, placeholder value
-            //bool flaggyMcFlaggerton = false;
+            bool flaggyMcFlaggerton = false;
             //char orientation = 'V';
             //int row = hoveredTile.AlphabetToNumber(hoveredTile.YLocation);
             //int col = int.Parse(hoveredTile.XLocation);
@@ -608,14 +610,14 @@ namespace Game_Battleship
             //    size = game.PlayerOne.CurrentShip.Size;
             //    orientation = game.PlayerOne.CurrentOrientation;
                 currentBoard = game.PlayerOne.OceanBoard;
-            //    flaggyMcFlaggerton = true;
+                flaggyMcFlaggerton = true;
             }
             else if (hoveredTile.Location == "playerTwoOcean" && game.getGameState() == "Player 2 placing")
             {
             //    size = game.PlayerTwo.CurrentShip.Size;
             //    orientation = game.PlayerTwo.CurrentOrientation;
                 currentBoard = game.PlayerTwo.OceanBoard;
-            //    flaggyMcFlaggerton = true;
+                flaggyMcFlaggerton = true;
             }
             //if (flaggyMcFlaggerton)
             //{
@@ -683,9 +685,12 @@ namespace Game_Battleship
             //        }
             //    }
             //}
-            foreach (Tile t in currentBoard.Tiles)
+            if (flaggyMcFlaggerton)
             {
-                t.Background = Brushes.Aqua;
+                foreach (Tile t in currentBoard.Tiles)
+                {
+                    t.Background = Brushes.Aqua;
+                }
             }
         }
 
