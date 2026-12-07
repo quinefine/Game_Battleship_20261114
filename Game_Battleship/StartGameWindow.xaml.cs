@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
@@ -160,11 +161,19 @@ namespace Game_Battleship
 
             if (playerNumber == 1)
             {
-                
+
                 Player playerOne;
-                if (lblPlayerName.Visibility == Visibility.Visible)
+                if (txtPlayerName.Visibility == Visibility.Visible)
                 {
-                    playerOne = new HumanPlayer(txtPlayerName.Text, new Board(), new Board());
+                    if (string.IsNullOrWhiteSpace(txtPlayerName.Text))
+                    {
+                        playerOne = new HumanPlayer("Player 1", new Board(), new Board());
+                    }
+                    else
+                    {
+                        playerOne = new HumanPlayer(txtPlayerName.Text, new Board(), new Board());
+                    }
+
                 }
                 else
                 {
@@ -176,9 +185,17 @@ namespace Game_Battleship
             else
             {
                 Player playerTwo;
-                if (lblPlayerName2.Visibility == Visibility.Visible)
+                if (txtPlayerName2.Visibility == Visibility.Visible)
                 {
-                    playerTwo = new HumanPlayer(txtPlayerName2.Text, new Board(), new Board());
+                    if (string.IsNullOrWhiteSpace(txtPlayerName2.Text))
+                    {
+                        playerTwo = new HumanPlayer("Player 2", new Board(), new Board());
+                    }
+                    else
+                    {
+                        playerTwo = new HumanPlayer(txtPlayerName2.Text, new Board(), new Board());
+                    }
+
                 }
                 else
                 {
@@ -188,5 +205,6 @@ namespace Game_Battleship
                 return playerTwo;
             }
         }
+        
     }
 }

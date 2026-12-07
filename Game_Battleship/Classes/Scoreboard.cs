@@ -32,11 +32,11 @@ namespace Game_Battleship
             {
                 currentPlayers = new List<Player>();
 
-                //only human players will be added to the scoreboard
-                if (winner is HumanPlayer)
+                //only human players will be added to the scoreboard, and only if they actually entered a name
+                if (winner is HumanPlayer && winner.Name != "Player 1" && winner.Name != "Player 2")
                 {this.currentPlayers.Add(winner);}
 
-                if (loser is HumanPlayer)
+                if (loser is HumanPlayer && loser.Name != "Player 1" && loser.Name != "Player 2")
                 {this.currentPlayers.Add(loser);}
 
                 if (File.Exists(filePath))
@@ -73,6 +73,48 @@ namespace Game_Battleship
             }
             
 
+        }
+
+        /// <summary>
+        /// returns the number of recorded wins for a player
+        /// </summary>
+        /// <param name="name">name of the player</param>
+        /// <returns>amount of wins</returns>
+        public int RecordedWinCount(string name)
+        {
+            int wins = 0;
+            if (CheckFile())
+            {
+                List<Player> previousPlayers = ReadScoreboard();
+
+                foreach (Player p in previousPlayers)
+                {
+                    if (p.Name == name)
+                    {
+                        wins = p.WinCount;
+                    }
+                }
+            }
+
+            return wins;
+        }
+
+        /// <summary>
+        /// checks the scoreboard file to see if it exists/if its empty
+        /// </summary>
+        /// <returns></returns>
+        public bool CheckFile()
+        {
+            bool fileExists = false;
+            FileInfo info = new FileInfo(filePath);
+
+            //if the file exists and is not empty
+            if (File.Exists(filePath) && info.Length != 0)
+            {
+                fileExists = true;
+            }
+
+            return fileExists;
         }
 
         public List<Player> CheckUpdateScoreboard(List<Player> existing, List<Player> incoming)

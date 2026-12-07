@@ -63,7 +63,7 @@ namespace Game_Battleship
             //TODO REFACTORING: move the switch turn mechanics over here?
         }
 
-        //TODO Win counts are being incremented in EndGame (may not be necessary to increment win/loss count here)
+        //TODO REFACTORING: Win counts are being incremented in EndGame (may not be necessary to increment win/loss count here)
 
         public void EndGame(Player winner, Player loser)
         {

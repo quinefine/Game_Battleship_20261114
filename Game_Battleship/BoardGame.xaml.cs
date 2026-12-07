@@ -305,11 +305,11 @@ namespace Game_Battleship
         {
             if (game.PlayerOne is HumanPlayer)
             {
-                playerOneWinCountLabel.Content = $"{game.PlayerOne.Name} \t Wins: {game.PlayerOne.WinCount}";
+                playerOneWinCountLabel.Content = $"{game.PlayerOne.Name} \t Wins: {game.Scoreboard.RecordedWinCount(game.PlayerOne.Name)}";
             }
             if (game.PlayerTwo is HumanPlayer)
             {
-                playerTwoWinCountLabel.Content = $"{game.PlayerTwo.Name} \t Wins: {game.PlayerTwo.WinCount}";
+                playerTwoWinCountLabel.Content = $"{game.PlayerTwo.Name} \t Wins: {game.Scoreboard.RecordedWinCount(game.PlayerTwo.Name)}";
             }
             
         }
