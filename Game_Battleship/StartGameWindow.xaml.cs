@@ -26,15 +26,6 @@ namespace Game_Battleship
             InitializeComponent();
         }
 
-        //still need to work on the size of the difficulty listbox for CPUs, shrinks when the window is resized by the user
-
-        public enum Difficulty
-        {
-            Easy,
-            Medium,
-            Hard
-        }
-
         private void btnHumanPlayer_Click(object sender, RoutedEventArgs e)
         {
             SetPlayer1Human();
@@ -158,7 +149,6 @@ namespace Game_Battleship
         private Player DeterminePlayer(int playerNumber)
         {
 
-
             if (playerNumber == 1)
             {
 
@@ -177,7 +167,9 @@ namespace Game_Battleship
                 }
                 else
                 {
-                    playerOne = new CPUPlayer(Enum.GetName(typeof(Difficulty), lbxDifficulty.SelectedIndex) + " CPU", new Board(), new Board());
+                    CPUPlayer.Difficulty difficulty = (CPUPlayer.Difficulty)lbxDifficulty.SelectedIndex;
+
+                    playerOne = new CPUPlayer(difficulty.ToString() + " CPU", new Board(), new Board(), difficulty);
                 }
 
                 return playerOne;
@@ -197,9 +189,12 @@ namespace Game_Battleship
                     }
 
                 }
+
                 else
                 {
-                    playerTwo = new CPUPlayer(Enum.GetName(typeof(Difficulty), lbxDifficulty2.SelectedIndex) + " CPU", new Board(), new Board());
+                    CPUPlayer.Difficulty difficulty = (CPUPlayer.Difficulty)lbxDifficulty2.SelectedIndex;
+
+                    playerTwo = new CPUPlayer(difficulty.ToString() + " CPU", new Board(), new Board(), difficulty);
                 }
 
                 return playerTwo;

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Game_Battleship
 {
@@ -22,17 +23,23 @@ namespace Game_Battleship
             this.winCount = winCount;
             this.lossCount = lossCount;
         }
-        private int winCount = 0;
 
+        private int winCount = 0;
         private int lossCount = 0;
+
+        private string name;
 
         private bool wonGame = false;
 
+        private readonly List<Button> playerShipButtons = new List<Button>();
+
+        public List<Button> PlaceShipButtons
+        {
+            get { return playerShipButtons; }
+        }
+
         private Board targetBoard;
-
         private Board oceanBoard;
-
-        private string name;
 
         private Ship[] ships =
         {
@@ -44,6 +51,7 @@ namespace Game_Battleship
         };
 
         private Ship currentShip;
+
         private char currentOrientation = 'V';
 
         public Ship CurrentShip
@@ -106,7 +114,8 @@ namespace Game_Battleship
             get { return this.wonGame; }
         }
 
-        
+        public int LastAttackRow;
+        public int LastAttackCol;
 
         public virtual void PlaceShip()
         {
@@ -119,5 +128,28 @@ namespace Game_Battleship
             return false;
         }
 
+        // Performs an attack on the opposing player's board
+
+        public Ship AttackTile (Player target, int row, int col)
+        {
+            this.TargetBoard.SetCoordinates(row, col, 1);
+
+            int shipId = target.OceanBoard.GetCoordinateValue(row, col);
+
+            if (shipId == 0)
+            {
+                return null;
+            }
+
+            Ship hitShip = target.ships[shipId - 1];
+            //hitShip.UpdateDamage();
+            return hitShip;
+        }
+
+        public virtual Ship CalculateAttack(Player target)
+        {
+            MessageBox.Show("an error occurred, a parent class method fired");
+            return null;
+        }
     }
 }

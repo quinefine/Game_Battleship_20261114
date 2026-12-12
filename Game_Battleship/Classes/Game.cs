@@ -78,15 +78,19 @@ namespace Game_Battleship
 
             gameState = "GameOver";
 
-            if (winner == playerOne)
+
+            if (PlayerOne is HumanPlayer || PlayerTwo is HumanPlayer)
             {
-                playerTwo.OceanBoard.changeVisibilty();
-                playerTwo.TargetBoard.changeVisibilty();
-            }
-            else
-            {
-                playerOne.OceanBoard.changeVisibilty();
-                playerOne.TargetBoard.changeVisibilty();
+                if (winner == playerOne)
+                {
+                    playerTwo.OceanBoard.changeVisibilty();
+                    playerTwo.TargetBoard.changeVisibilty();
+                }
+                else
+                {
+                    playerOne.OceanBoard.changeVisibilty();
+                    playerOne.TargetBoard.changeVisibilty();
+                }
             }
 
             MessageBox.Show($"{winner.Name} wins!!!");

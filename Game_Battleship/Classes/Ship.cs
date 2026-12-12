@@ -24,7 +24,7 @@ namespace Game_Battleship
             if (hitsTaken == size)
             {
                 isSunk = true;
-                MessageBox.Show($"You sunk my {name}");
+                //MessageBox.Show($"You sunk my {name}");
             }
         }
 

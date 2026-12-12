@@ -9,10 +9,9 @@
     <Grid>
         <Button x:Name="btnHumanPlayer" Content="Human Player" HorizontalAlignment="Left" Margin="63,66,0,0" VerticalAlignment="Top" Width="91" Click="btnHumanPlayer_Click" Height="30"/>
         <Button x:Name="btnCPUPlayer" Content="CPU Player" HorizontalAlignment="Left" Margin="209,66,0,0" VerticalAlignment="Top" Width="91" Click="btnCPUPlayer_Click" Height="30"/>
-        <ListBox x:Name="lbxDifficulty" Margin="175,115,509,217" HorizontalContentAlignment="Center" Visibility="Collapsed">
-            <ListBoxItem Content="Easy"/>
-            <ListBoxItem Content="Medium"/>
-            <ListBoxItem Content="Hard"/>
+        <ListBox x:Name="lbxDifficulty" SelectedIndex="0" Margin="175,115,509,217" HorizontalContentAlignment="Center" Visibility="Collapsed">
+            <ListBoxItem Content="Normal"/>
+            <ListBoxItem Content="Extreme"/>
         </ListBox>
         <TextBox x:Name="txtPlayerName" HorizontalAlignment="Left" Margin="171,134,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="120" Visibility="Collapsed"/>
         <Label x:Name="lblPlayerName" Content="Player Name:" HorizontalAlignment="Left" Margin="86,130,0,0" VerticalAlignment="Top" RenderTransformOrigin="0.438,-0.61" Visibility="Collapsed"/>
@@ -21,10 +20,9 @@
         <Label x:Name="lblPlayer1" Content="Player 1" HorizontalAlignment="Left" Margin="139,22,0,0" VerticalAlignment="Top" Width="84" FontSize="20"/>
         <Button x:Name="btnHumanPlayer2" Content="Human Player" HorizontalAlignment="Left" Margin="470,67,0,0" VerticalAlignment="Top" Width="91" Click="btnHumanPlayer2_Click" Height="29"/>
         <Button x:Name="btnCPUPlayer2" Content="CPU Player" HorizontalAlignment="Left" Margin="615,66,0,0" VerticalAlignment="Top" Width="91" Click="btnCPUPlayer2_Click" Height="30"/>
-        <ListBox x:Name="lbxDifficulty2" Margin="557,115,127,217" HorizontalContentAlignment="Center" Visibility="Collapsed">
-            <ListBoxItem Content="Easy"/>
-            <ListBoxItem Content="Medium"/>
-            <ListBoxItem Content="Hard"/>
+        <ListBox x:Name="lbxDifficulty2" SelectedIndex="0" Margin="557,115,127,217" HorizontalContentAlignment="Center" Visibility="Collapsed">
+            <ListBoxItem Content="Normal"/>
+            <ListBoxItem Content="Extreme"/>
         </ListBox>
         <TextBox x:Name="txtPlayerName2" HorizontalAlignment="Left" Margin="551,134,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="120" Visibility="Collapsed"/>
         <Label x:Name="lblPlayerName2" Content="Player Name:" HorizontalAlignment="Left" Margin="470,130,0,0" VerticalAlignment="Top" Visibility="Collapsed"/>
