@@ -390,6 +390,7 @@ namespace Game_Battleship
                     {
                         actionButton.IsEnabled = true;
                         rotateButton.IsEnabled = true;
+                        //TODO BUG: An error message got thrown here when I was playing as 2 HumanPlayers at the end of the place ship phase
                     }
                 }
 
@@ -531,6 +532,7 @@ namespace Game_Battleship
             int col = int.Parse(hoveredTile.XLocation);
             bool isValidSpot = true;
             Board currentBoard = null;
+
             //todo come back after implementation of choosing ships to place
             if (hoveredTile.Location == "playerOneOcean" && game.getGameState() == "Player 1 placing")
             {
@@ -625,7 +627,8 @@ namespace Game_Battleship
             //int col = int.Parse(hoveredTile.XLocation);
             //bool isValidSpot = true;
             Board currentBoard = null;
-            ////todo come back after implementation of choosing ships to place
+
+            //todo come back after implementation of choosing ships to place
             if (hoveredTile.Location == "playerOneOcean" && game.getGameState() == "Player 1 placing")
             {
                 //    size = game.PlayerOne.CurrentShip.Size;

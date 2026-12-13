@@ -29,6 +29,15 @@ namespace Game_Battleship
 
         private readonly Difficulty difficulty;
 
+        //ongoing list of Tiles that have hit markers but the ship is not sunk
+        private List<Tile> damagedNotSunk;
+
+        public List<Tile> DamagedNotSunk
+        {
+            get { return this.damagedNotSunk; }
+            set { this.damagedNotSunk = value; }
+        }
+
         // Field for attack randomization
 
         private readonly Random rng = new Random();
@@ -190,5 +199,42 @@ namespace Game_Battleship
                 }
 
         }
+
+        public List<Tile> SearchForHitShips(Player opponent, List<Tile> currentHitTiles)
+        {
+            List<Tile> updatedHitTiles = currentHitTiles;
+
+            //first the extreme cpu scans their target board to locate if they have hit any of the opponents ships
+            for (int currentRow = 0; currentRow < 10; currentRow++)
+            {
+                for (int currentColumn = 0; currentColumn < 10; currentColumn++)
+                {
+
+                    if (this.TargetBoard.getTile(currentColumn, currentRow).Background == Brushes.Red)
+                    {
+                        //add to the list of hit tiles
+                        if (!opponent.Ships[opponent.OceanBoard.GetCoordinateValue(currentRow, currentColumn)].IsSunk)
+                        {
+                            updatedHitTiles.Add(opponent.OceanBoard.getTile(currentRow, currentColumn));
+                        }
+                        else
+                        {
+                            //if the ship is now sunk then it should be removed from hitTiles
+                            updatedHitTiles.Remove(opponent.OceanBoard.getTile(currentRow, currentColumn));
+                        }
+
+                    }
+
+                }
+
+            }
+            //this returned list will be referenced by the CPU to determine their attack first
+            //if this list is null then the CPU will attack in accordance with the smallest opponent ship that isn't sunk
+            return updatedHitTiles;
+
+        }
+
+
+
     }
 }
