@@ -5,12 +5,35 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Game_Battleship"
         mc:Ignorable="d"
-        Title="About Game" Height="379" Width="540" Background="#FF48A076">
-    <Grid>
-        <Button x:Name="btnCloseAbout" Content="Close" HorizontalAlignment="Center" Margin="0,0,0,10" VerticalAlignment="Bottom" Click="btnCloseAbout_Click" Width="68"/>
-        <TextBlock x:Name="txblDevelopers" HorizontalAlignment="Left" Margin="35,30,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Height="100" Width="433"><Run Text="Developers: "/><LineBreak/><Run/><LineBreak/><Run Text="Michael Richmond"/><LineBreak/><Run Text="Natalie Borges Blondet"/><LineBreak/><Run Text="Landon Heezen"/><LineBreak/><Run Text="Quintin Nelson"/><LineBreak/><Run/></TextBlock>
-        <TextBlock x:Name="txblVersion" HorizontalAlignment="Left" Margin="35,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" Height="74" Width="433"><Run Text="Version:"/><LineBreak/><Run/><LineBreak/><Run Text="Battleship 3.0"/></TextBlock>
-        <TextBlock x:Name="txblDate" HorizontalAlignment="Left" Margin="35,218,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Height="74" Width="433"><Run Text="Date:"/><LineBreak/><Run/><LineBreak/><Run Text="11/26/2026"/></TextBlock>
+        Title="About" Height="390" Width="520" ResizeMode="NoResize"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        WindowStartupLocation="CenterScreen">
+    <!-- Updates to the about window. Continuing to implement static resources for continuity. -->
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center">
+            <TextBlock Text="BATTLESHIP" FontSize="24" FontWeight="ExtraBold" Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center"/>
+            <Border Height="1" Width="160" Margin="0,8" Background="{StaticResource StrongBorderBrush}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock x:Name="txblVersion" Text="Version 3.0" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                <TextBlock Text="  |  " FontFamily="Consolas" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                <TextBlock x:Name="txblDate" Text="12/10/2026" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,14,0,16" Padding="16">
+            <StackPanel>
+                <TextBlock Text="DEVELOPERS" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AmberBrush}"/>
+                <Border Height="1" Margin="0,6,0,10" Background="{StaticResource SubtleBorderBrush}"/>
+                <TextBlock x:Name="txblDevelopers" Foreground="{StaticResource TextBrush}" FontSize="14" LineHeight="26" TextWrapping="Wrap"><Run Text="Michael Richmond"/><LineBreak/><Run Text="Natalie Borges Blondet"/><LineBreak/><Run Text="Landon Heezen"/><LineBreak/><Run Text="Quintin Nelson"/></TextBlock>
+            </StackPanel>
+        </Border>
+
+        <Button x:Name="btnCloseAbout" Grid.Row="2" Content="Close" Style="{StaticResource SecondaryButton}" Width="110" HorizontalAlignment="Center" Click="btnCloseAbout_Click"/>
     </Grid>
 </Window>

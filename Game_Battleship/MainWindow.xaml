@@ -5,14 +5,41 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Game_Battleship"
         mc:Ignorable="d"
-        Title="Main Menu" Height="523" Width="756" Background="#FF2D3B75">
-    <Grid x:Name="MyGrid">
-        <Button x:Name="btnStartGame" Content="Start Game" HorizontalAlignment="Left" Margin="271,236,0,0" VerticalAlignment="Top" Height="95" Width="208" FontSize="24" Click="btnStartGame_Click"/>
-        <Button x:Name="btnRules" Content="Rules" HorizontalAlignment="Left" Margin="171,376,0,0" VerticalAlignment="Top" Height="43" Width="96" Click="btnRules_Click"/>
-        <Button x:Name="btnClose" Content="Close" HorizontalAlignment="Left" Margin="605,376,0,0" VerticalAlignment="Top" Height="43" Width="97" Click="btnClose_Click"/>
-        <Label x:Name="lblBattleship" Content="BATTLESHIP" HorizontalAlignment="Center" Height="103" Margin="0,77,0,0" VerticalAlignment="Top" Width="400" FontSize="60" FontWeight="Heavy" HorizontalContentAlignment="Center"/>
-        <Button x:Name="btnAbout" Content="About" HorizontalAlignment="Left" Margin="52,376,0,0" VerticalAlignment="Top" Height="43" Width="96" Click="btnAbout_Click"/>
-        <Button x:Name="btnScoreboard" Content="Scoreboard" HorizontalAlignment="Left" Margin="488,377,0,0" VerticalAlignment="Top" Height="42" Width="95" Click="btnScoreboard_Click"/>
+        Title="Battleship" Height="500" Width="760" MinHeight="440" MinWidth="560"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        WindowStartupLocation="CenterScreen">
+    <!-- This centers the window in the screen using BgBrush, and splits the Grid into 3 rows. the title and footer are automatic. this is so the window is resizable. borrows frmMain MyGrid and lblBattlehip -->
+    <Grid x:Name="MyGrid" Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,18,0,12">
+            <Label x:Name="lblBattleship" Content="BATTLESHIP"
+                   FontSize="48" FontWeight="ExtraBold" Padding="0"
+                   Foreground="{StaticResource TextBrush}"
+                   HorizontalContentAlignment="Center"/>
+            <Border Height="1" Width="280" Margin="0,10,0,0" Background="{StaticResource StrongBorderBrush}"/>
+        </StackPanel>
+
+        <!-- Styling for the game buttons, everything below start game is organized in a 2x2 grid. Includes a footer where I just added a version number -->
+        <StackPanel Grid.Row="1" Width="340" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Button x:Name="btnStartGame" Content="START GAME" Style="{StaticResource PrimaryButton}"
+                    Height="50" FontSize="16" Margin="4,0,4,10" Click="btnStartGame_Click"/>
+            <UniformGrid Columns="2" Rows="2">
+                <Button x:Name="btnScoreboard" Content="Scoreboard" Style="{StaticResource SecondaryButton}" Height="40" Margin="4" Click="btnScoreboard_Click"/>
+                <Button x:Name="btnRules" Content="Rules" Style="{StaticResource SecondaryButton}" Height="40" Margin="4" Click="btnRules_Click"/>
+                <Button x:Name="btnAbout" Content="About" Style="{StaticResource SecondaryButton}" Height="40" Margin="4" Click="btnAbout_Click"/>
+                <Button x:Name="btnClose" Content="Close" Style="{StaticResource DangerButton}" Height="40" Margin="4" Click="btnClose_Click"/>
+            </UniformGrid>
+        </StackPanel>
+
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="14,8">
+            <DockPanel>
+                <TextBlock Text="v3.0" DockPanel.Dock="Left" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>
