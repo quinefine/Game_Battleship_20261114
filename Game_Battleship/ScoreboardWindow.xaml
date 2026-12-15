@@ -5,10 +5,25 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Game_Battleship"
         mc:Ignorable="d"
-        Title="Scoreboard" Height="507" Width="469" Background="#FF1C647D">
-    <Grid>
-        <ListBox x:Name="lbxScoreboard" Margin="96,39,96,114"/>
-        <Button x:Name="btnCloseScoreboard" Content="Close" HorizontalAlignment="Center" Margin="0,408,0,0" VerticalAlignment="Top" Height="34" Width="56" Click="btnCloseScoreboard_Click"/>
+        Title="Scoreboard" Height="520" Width="640" MinHeight="360" MinWidth="480"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        WindowStartupLocation="CenterScreen">
+    <!-- Code wraps lblxScoreboard inside the card style. using consolas so the tab delimination and win losses align. anchored above the btnCloseScoreboard -->
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
+        <Border Grid.Row="0" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,8">
+            <TextBlock Text="SCOREBOARD" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AmberBrush}" HorizontalAlignment="Center"/>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,14,0,16" Padding="12">
+            <ListBox x:Name="lbxScoreboard" Style="{StaticResource DarkList}" FontFamily="Consolas" FontSize="13"/>
+        </Border>
+
+        <Button x:Name="btnCloseScoreboard" Grid.Row="2" Content="Close" Style="{StaticResource SecondaryButton}" Width="110" HorizontalAlignment="Right" Click="btnCloseScoreboard_Click"/>
     </Grid>
 </Window>

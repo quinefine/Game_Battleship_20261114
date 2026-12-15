@@ -4,6 +4,166 @@
              xmlns:local="clr-namespace:Game_Battleship"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-         
+        <!-- palette eyedroppered from mockups make it easier to work-->
+        <SolidColorBrush x:Key="BgBrush" Color="#0F172A"/>
+        <SolidColorBrush x:Key="CardBrush" Color="#1E293B"/>
+        <SolidColorBrush x:Key="SubtleBorderBrush" Color="#334155"/>
+        <SolidColorBrush x:Key="StrongBorderBrush" Color="#475569"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#F8FAFC"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#94A3B8"/>
+        <SolidColorBrush x:Key="CyanAccentBrush" Color="#06B6D4"/>
+        <SolidColorBrush x:Key="AmberBrush" Color="#F59E0B"/>
+        <SolidColorBrush x:Key="AmberBorderBrush" Color="#D97706"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#FCA5A5"/>
+        <SolidColorBrush x:Key="DangerBorderBrush" Color="#991B1B"/>
+
+        <!-- Board tiles -->
+        <SolidColorBrush x:Key="OceanTileBrush" Color="#0C4A6E"/>
+        <SolidColorBrush x:Key="ShipTileBrush" Color="#64748B"/>
+        <SolidColorBrush x:Key="RadarTileBrush" Color="#134E4A"/>
+        <SolidColorBrush x:Key="HoverTileBrush" Color="#1E5F5A"/>
+        <SolidColorBrush x:Key="HitTileBrush" Color="#991B1B"/>
+        <SolidColorBrush x:Key="MissTileBrush" Color="#475569"/>
+
+        <!-- Flat board tile, keyed so Tile : Button never inherits a menu button look -->
+        <Style x:Key="TileStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="0">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#38BDF8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <!--Holds a comprehensive restyling of the app, gives universial applicability across the application for ease of use--> 
+        <!--Prevents getting hex values, button styles or anything else like that when working on current and future xamls-->
+
+        <!-- Frame of the 'card' which holds our game, almost acts like an inset -->
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/> <!--Utilizing our neat palette-->
+            <Setter Property="BorderBrush" Value="{StaticResource SubtleBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="1"/>
+            <Setter Property="Padding" Value="20"/>
+        </Style>
+
+        <!-- TEMPLATE LIVES HERE -->
+        <!-- Replacing the WPF button style for a stylized button. -->
+        <Style x:Key="BaseButton" TargetType="Button">
+            <!-- taking the key and type -->
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="Background" Value="{StaticResource BgBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource StrongBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="1"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <!--this is to improve the design of the application with a hover and click intermediate-->
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.70"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Changing the base button for the different button cases that we have -->
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}"> <!--pulling our old conventions again QOL-->
+            <Setter Property="Background" Value="{StaticResource AmberBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AmberBorderBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource BgBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <!--A button with white text--> 
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Background" Value="{StaticResource BgBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource StrongBorderBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        </Style>
+        <!--Red Danger Button-->
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Background" Value="{StaticResource BgBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource DangerBorderBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+        </Style>
+        <!--Setting up our inputs-->
+        <Style x:Key="DarkInput" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource BgBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource SubtleBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="CaretBrush" Value="{StaticResource CyanAccentBrush}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource CyanAccentBrush}"/>
+            <Style.Triggers>
+                <!--Pretty intermediates with triggers-->
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource CyanAccentBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <!--Setting up our lists-->
+        <Style x:Key="DarkList" TargetType="ListBox">
+            <Setter Property="Background" Value="{StaticResource BgBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource SubtleBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                        <Setter Property="Padding" Value="6,3"/>
+                        <Style.Triggers>
+                            <!--Same setting of triggers to add reactivity to the design of the program-->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource SubtleBorderBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="{StaticResource CyanAccentBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource BgBrush}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Application.Resources>
 </Application>

@@ -5,30 +5,69 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Game_Battleship"
         mc:Ignorable="d"
-        Title="Start Game" Height="450" Width="800" Background="#FF0D8CAD">
-    <Grid>
-        <Button x:Name="btnHumanPlayer" Content="Human Player" HorizontalAlignment="Left" Margin="63,66,0,0" VerticalAlignment="Top" Width="91" Click="btnHumanPlayer_Click" Height="30"/>
-        <Button x:Name="btnCPUPlayer" Content="CPU Player" HorizontalAlignment="Left" Margin="209,66,0,0" VerticalAlignment="Top" Width="91" Click="btnCPUPlayer_Click" Height="30"/>
-        <ListBox x:Name="lbxDifficulty" SelectedIndex="0" Margin="175,115,509,217" HorizontalContentAlignment="Center" Visibility="Collapsed">
-            <ListBoxItem Content="Normal"/>
-            <ListBoxItem Content="Extreme"/>
-        </ListBox>
-        <TextBox x:Name="txtPlayerName" HorizontalAlignment="Left" Margin="171,134,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="120" Visibility="Collapsed"/>
-        <Label x:Name="lblPlayerName" Content="Player Name:" HorizontalAlignment="Left" Margin="86,130,0,0" VerticalAlignment="Top" RenderTransformOrigin="0.438,-0.61" Visibility="Collapsed"/>
-        <Button x:Name="btnPlaceShips" Content="Place Ships" HorizontalAlignment="Center" Margin="0,258,0,0" VerticalAlignment="Top" Width="110" Click="btnPlaceShips_Click" FontSize="20" Visibility="Collapsed"/>
-        <Label x:Name="lblDifficulty" Content="CPU Difficulty:" HorizontalAlignment="Left" Margin="78,135,0,0" VerticalAlignment="Top" Visibility="Collapsed"/>
-        <Label x:Name="lblPlayer1" Content="Player 1" HorizontalAlignment="Left" Margin="139,22,0,0" VerticalAlignment="Top" Width="84" FontSize="20"/>
-        <Button x:Name="btnHumanPlayer2" Content="Human Player" HorizontalAlignment="Left" Margin="470,67,0,0" VerticalAlignment="Top" Width="91" Click="btnHumanPlayer2_Click" Height="29"/>
-        <Button x:Name="btnCPUPlayer2" Content="CPU Player" HorizontalAlignment="Left" Margin="615,66,0,0" VerticalAlignment="Top" Width="91" Click="btnCPUPlayer2_Click" Height="30"/>
-        <ListBox x:Name="lbxDifficulty2" SelectedIndex="0" Margin="557,115,127,217" HorizontalContentAlignment="Center" Visibility="Collapsed">
-            <ListBoxItem Content="Normal"/>
-            <ListBoxItem Content="Extreme"/>
-        </ListBox>
-        <TextBox x:Name="txtPlayerName2" HorizontalAlignment="Left" Margin="551,134,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="120" Visibility="Collapsed"/>
-        <Label x:Name="lblPlayerName2" Content="Player Name:" HorizontalAlignment="Left" Margin="470,130,0,0" VerticalAlignment="Top" Visibility="Collapsed"/>
-        <Label x:Name="lblDifficulty2" Content="CPU Difficulty:" HorizontalAlignment="Left" Margin="467,148,0,0" VerticalAlignment="Top" Visibility="Collapsed"/>
-        <Label x:Name="lblPlayer2" Content="Player 2" HorizontalAlignment="Left" Margin="543,22,0,0" VerticalAlignment="Top" Width="84" FontSize="20"/>
-        <Button x:Name="btnStartCPUGame" Content="Start Game" HorizontalAlignment="Center" Margin="0,294,0,0" VerticalAlignment="Top" Width="100" Click="btnPlaceShips_Click" Visibility="Collapsed"/>
+        Title="Start Game" Height="520" Width="800" MinHeight="470" MinWidth="700"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
+        <Border Grid.Row="0" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,10">
+            <TextBlock Text="SELECT GAME MODE" FontSize="14" FontWeight="Bold" Foreground="{StaticResource CyanAccentBrush}" HorizontalAlignment="Center"/>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- This is the player 1 card. which is the left side of the start game window.XAML. preserves original csharp backend. makes everything neater. -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16">
+                <StackPanel>
+                    <Label x:Name="lblPlayer1" Content="Player 1" HorizontalAlignment="Center" Padding="0" FontSize="14" FontWeight="Bold" Foreground="{StaticResource CyanAccentBrush}"/>
+                    <Border Height="1" Margin="0,6,0,12" Background="{StaticResource SubtleBorderBrush}"/>
+                    <UniformGrid Columns="2" Margin="0,0,0,12">
+                        <Button x:Name="btnHumanPlayer" Content="Human Player" Style="{StaticResource SecondaryButton}" Margin="0,0,4,0" Click="btnHumanPlayer_Click"/>
+                        <Button x:Name="btnCPUPlayer" Content="CPU Player" Style="{StaticResource SecondaryButton}" Margin="4,0,0,0" Click="btnCPUPlayer_Click"/>
+                    </UniformGrid>
+                    <Label x:Name="lblPlayerName" Content="Player Name:" Padding="0" FontSize="12" Foreground="{StaticResource MutedBrush}" Visibility="Collapsed"/>
+                    <TextBox x:Name="txtPlayerName" Style="{StaticResource DarkInput}" Visibility="Collapsed" Margin="0,4,0,0"/>
+                    <Label x:Name="lblDifficulty" Content="CPU Difficulty:" Padding="0" FontSize="12" Foreground="{StaticResource MutedBrush}" Visibility="Collapsed"/>
+                    <ListBox x:Name="lbxDifficulty" SelectedIndex="0" Style="{StaticResource DarkList}" Height="72" Margin="0,4,0,0" HorizontalContentAlignment="Center" Visibility="Collapsed">
+                        <ListBoxItem Content="Normal"/>
+                        <ListBoxItem Content="Extreme"/>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+
+            <!-- player 2 card, right side of screen. Contains the footer with the start game. -->
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                <StackPanel>
+                    <Label x:Name="lblPlayer2" Content="Player 2" Padding="0" FontSize="14" HorizontalAlignment="Center" FontWeight="Bold" Foreground="{StaticResource AmberBrush}"/>
+                    <Border Height="1" Margin="0,6,0,12" Background="{StaticResource SubtleBorderBrush}"/>
+                    <UniformGrid Columns="2" Margin="0,0,0,12">
+                        <Button x:Name="btnHumanPlayer2" Content="Human Player" Style="{StaticResource SecondaryButton}" Margin="0,0,4,0" Click="btnHumanPlayer2_Click"/>
+                        <Button x:Name="btnCPUPlayer2" Content="CPU Player" Style="{StaticResource SecondaryButton}" Margin="4,0,0,0" Click="btnCPUPlayer2_Click"/>
+                    </UniformGrid>
+                    <Label x:Name="lblPlayerName2" Content="Player Name:" Padding="0" FontSize="12" Foreground="{StaticResource MutedBrush}" Visibility="Collapsed"/>
+                    <TextBox x:Name="txtPlayerName2" Style="{StaticResource DarkInput}" Visibility="Collapsed" Margin="0,4,0,0"/>
+                    <Label x:Name="lblDifficulty2" Content="CPU Difficulty:" Padding="0" FontSize="12" Foreground="{StaticResource MutedBrush}" Visibility="Collapsed"/>
+                    <ListBox x:Name="lbxDifficulty2" SelectedIndex="0" Style="{StaticResource DarkList}" Height="72" Margin="0,4,0,0" HorizontalContentAlignment="Center" Visibility="Collapsed">
+                        <ListBoxItem Content="Normal"/>
+                        <ListBoxItem Content="Extreme"/>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button x:Name="btnPlaceShips" Content="Place Ships" Style="{StaticResource PrimaryButton}" Width="180" Click="btnPlaceShips_Click" Visibility="Collapsed"/>
+            <Button x:Name="btnStartCPUGame" Content="Start Game" Style="{StaticResource PrimaryButton}" Width="180" Margin="10,0,0,0" Click="btnPlaceShips_Click" Visibility="Collapsed"/>
+        </StackPanel>
     </Grid>
 </Window>

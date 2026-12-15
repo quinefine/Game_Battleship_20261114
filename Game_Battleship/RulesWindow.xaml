@@ -5,10 +5,31 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Game_Battleship"
         mc:Ignorable="d"
-        Title="Battleship Rules" Height="379" Width="540" Background="#FF48A076">
-    <Grid>
-        <TextBlock x:Name="txblAbout" HorizontalAlignment="Left" Margin="35,30,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Height="58" Width="433"><Run Text="Battleship is a 2 player strategy type game where an attempt is made to sink all your opponent's ship. Play time can take up to an hour and the recommended"/><Run Text=" age for players is 8+."/></TextBlock>
-        <TextBlock x:Name="txblRules" HorizontalAlignment="Left" Margin="35,106,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Height="190" Width="433"><Run Text="Rules: "/><LineBreak/><Run Text="Each player takes turn placing their 5 ships on their ocean grid, no overlapping of ships and they must be vertical or horizontal. Once both players place their ships, then the players take turn selecting one coordinate on the attack grid. If the coordinate chosen hits one of the opponent's ship then they must indicate a hit as well as the name of the ship that was hit."/><LineBreak/><Run/><LineBreak/><Run Text="NO PEEKING! Do not look at the game while your opponent is taking their turn. "/><LineBreak/><Run/><LineBreak/><Run Text="The first player to sink all five of their opponent's ships is the winner."/></TextBlock>
-        <Button x:Name="btnCloseRules" Content="Close" HorizontalAlignment="Center" Margin="0,0,0,10" VerticalAlignment="Bottom" Width="68" Click="btnCloseRules_Click"/>
+        Title="Battleship Rules" Height="410" Width="540" MinHeight="360" MinWidth="460"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        WindowStartupLocation="CenterScreen">
+    <!-- Updated the rules window and improved the layout. code replaces the hard coded heights with a scrollviewer inside cardstyle. -->
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" BorderBrush="{StaticResource SubtleBorderBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,8">
+            <TextBlock Text="RULES" FontSize="18" FontWeight="Bold" Foreground="{StaticResource CyanAccentBrush}" HorizontalAlignment="Center"/>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,14,0,16" Padding="16">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock x:Name="txblAbout" Text="Sink all 5 of your opponent's ships before they sink yours." Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <Border Height="1" Margin="0,0,0,10" Background="{StaticResource SubtleBorderBrush}"/>
+                    <TextBlock x:Name="txblRules" Foreground="{StaticResource MutedBrush}" FontSize="13" LineHeight="22" TextWrapping="Wrap"><Run Text="1. Place your 5 ships vertically or horizontally on your ocean grid without overlapping."/><LineBreak/><Run Text="2. Take turns firing one shot at a square on the target grid. A bright red X marks a hit, a darker shade means that ship is sunk, and a white peg marks a miss."/><LineBreak/><Run Text="3. No peeking while the other player takes their turn in Multiplayer."/><LineBreak/><Run Text="4. The first player to sink all 5 enemy ships wins."/></TextBlock>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Button x:Name="btnCloseRules" Grid.Row="2" Content="Close" Style="{StaticResource SecondaryButton}" Width="110" HorizontalAlignment="Center" Click="btnCloseRules_Click"/>
     </Grid>
 </Window>

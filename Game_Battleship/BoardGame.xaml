@@ -5,6 +5,299 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Game_Battleship"
         mc:Ignorable="d"
-        Title="BoardGame" Height="800" Width="1000" Loaded="BoardGameWindow_Loaded">
-    <Grid x:Name="MyGrid"/>
+        Title="Battleship" 
+        Height="780"
+        Width="1120" 
+        MinHeight="680"
+        MinWidth="960" 
+        Loaded="BoardGameWindow_Loaded" 
+        Background="{StaticResource BgBrush}" 
+        Foreground="{StaticResource TextBrush}" 
+        WindowStartupLocation="CenterScreen" >
+    <Grid x:Name="MyGrid" Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <!-- Set a minheight and width so that the boards never get crushed. Borrows our new styling from app.xaml -->
+        <!--Grid properties-->
+        <Border Grid.Row="0"
+                Margin="4,0,4,3" 
+                BorderBrush="{StaticResource SubtleBorderBrush}" 
+                Background="{StaticResource CardBrush}" 
+                BorderThickness="1" 
+                CornerRadius="2" 
+                Padding="14,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <!--Setting columns-->
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!--header textblocks TODO: CHANGE [PLAYER] on turn!-->
+                <TextBlock x:Name="txtP1Header" 
+                               Grid.Column="0"
+                               Text="Player 1 [PLAYING]"/>
+                <TextBlock x:Name="txtStatusBanner"
+                               Grid.Column="1"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontWeight="Bold"
+                               Text="Player 1: Place Ships"/>
+                <TextBlock x:Name="txtP2Header"
+                           Grid.Column="2"
+                           HorizontalAlignment="Right"
+                           TextAlignment="Right"
+                           Text="Player 2"/>
+
+
+            </Grid>
+        </Border>
+        <!--This is the main battle screen holder of the target window
+        and player ocean.-->
+        <Grid Grid.Row="1"
+              Margin="4,5,4,8" >
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="315" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0"
+                        Margin="0,0,10,0" 
+                        BorderBrush="{StaticResource SubtleBorderBrush}"
+                        Background="{StaticResource CardBrush}"
+                        BorderThickness="1"
+                        CornerRadius="2"
+                        Padding="14,8">
+                <Grid>
+                    <!-- this splits the battle card into target grid and your ocean. Target grid occupies row 1 and your personal ocean is row 3. the cyan divider is the 'fold' of the battleship physical game. 
+
+Wrapping each pair in <viewbox stretch uniform> scales the grids smoothly, and prevents clipping. 
+
+this also holds the privacy overlay, and the targetlockbadge. -->
+                    <!-- Auto rows keep the board area proportional when the window resizes -->
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <!-- Only the active player's boards are visible; each pair shares one row -->
+                    <TextBlock x:Name="txtTargetHeading"
+                               Grid.Row="0"
+                               HorizontalAlignment="Center"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource AmberBrush}"
+                               Text="TARGET GRID"/>
+                    <Separator Background ="{StaticResource CyanAccentBrush}"
+                                   Grid.Row="2" />
+                    <TextBlock
+                               Padding="10,0"
+                               Background="{StaticResource CardBrush}"
+                               Grid.Row="2"
+                               HorizontalAlignment="Center"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource CyanAccentBrush}"
+                               Text="YOUR OCEAN"/>
+                    <!-- Viewbox scales the 10x10 boards down instead of clipping them -->
+                    <Viewbox Grid.Row="1" Stretch="Uniform" Margin="0,2">
+                        <Grid>
+                            <Grid x:Name="P1TargetGrid"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                            <Grid x:Name="P2TargetGrid"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                        </Grid>
+                    </Viewbox>
+                    <Viewbox Grid.Row="3" Stretch="Uniform" Margin="0,2">
+                        <Grid>
+                            <Grid x:Name="P1OceanGrid"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                            <Grid x:Name="P2OceanGrid"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                        </Grid>
+                    </Viewbox>
+                    <!--Game start user places ships!-->
+                    <Border x:Name="TargetLockBadge"
+                                Grid.Row="1"
+                                Background="{StaticResource BgBrush}"
+                                BorderBrush="{StaticResource StrongBorderBrush}"
+                                BorderThickness="1"
+                                Padding="14,8"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="24,18,0,0">
+                        <TextBlock Text="TARGET GRID LOCKED - Place 5 ships below"
+                                       FontWeight="Bold"/>
+                    </Border>
+                    <!--A curtain, that will obscure the screen so the seat 
+                        can be swapped in 2 player No need for feature against cpu-->
+                    <Border x:Name="PrivacyOverlay"
+                                Grid.Row="0"
+                                Grid.RowSpan="4"
+                                Background="{StaticResource BgBrush}"
+                                Visibility="Collapsed">
+                        <TextBlock x:Name="txtPrivacyMsg"
+                                       Text="PASS CONTROL TO PLAYER 2"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource CyanAccentBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       TextAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </Border>
+            <Border Grid.Column="1"
+                        BorderBrush="{StaticResource SubtleBorderBrush}"
+                        Background="{StaticResource CardBrush}"
+                        BorderThickness="1"
+                        CornerRadius="2"
+                        Padding="14,8"
+                        Margin="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <!-- Placement panel remains TODO showing the ship orientation, still needs work, just moved the buttons for the vehicles into what turns into the log. -->
+                    <!--NEW Ship placement panel, will be able to preview ship and its orientation-->
+                    <Grid x:Name="ShipPlacementPanel" Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="txtShipPreview"
+                                   Grid.Row="0"
+                                   Text="SHIP PLACEMENT - Destroyer (2) [V]"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextBrush}"
+                                   Margin="0,0,0,6"/>
+                        <Border Grid.Row="1"
+                                Background="{StaticResource BgBrush}"
+                                BorderBrush="{StaticResource SubtleBorderBrush}"
+                                BorderThickness="1"
+                                Padding="8"
+                                Margin="0,0,0,8">
+                            <StackPanel x:Name="ShipBlueprintPanel"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="PICK A SHIP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                <Button x:Name="btnPickDestroyer" Content="Destroyer (2)" Style="{StaticResource SecondaryButton}" Height="26" FontSize="11" Padding="4,2" Width="130" Margin="0,0,0,4" Click="setDestroyer_Click"/>
+                                <Button x:Name="btnPickSubmarine" Content="Submarine (3)" Style="{StaticResource SecondaryButton}" Height="26" FontSize="11" Padding="4,2" Width="130" Margin="0,0,0,4" Click="setSubmarine_Click"/>
+                                <Button x:Name="btnPickCruiser" Content="Cruiser (3)" Style="{StaticResource SecondaryButton}" Height="26" FontSize="11" Padding="4,2" Width="130" Margin="0,0,0,4" Click="setCruiser_Click"/>
+                                <Button x:Name="btnPickBattleship" Content="Battleship (4)" Style="{StaticResource SecondaryButton}" Height="26" FontSize="11" Padding="4,2" Width="130" Margin="0,0,0,4" Click="setBattleShip_Click"/>
+                                <Button x:Name="btnPickCarrier" Content="Carrier (5)" Style="{StaticResource SecondaryButton}" Height="26" FontSize="11" Padding="4,2" Width="130" Click="setCarrier_Click"/>
+                            </StackPanel>
+                        </Border>
+                        <!-- Rotate, random placement and clear, all driven from the ui adapter region -->
+                        <StackPanel Grid.Row="2">
+                            <Button x:Name="btnRotateShip"
+                                    Content="Rotate Ship"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="30"
+                                    FontWeight="Bold"
+                                    Padding="4,2"
+                                    Margin="0,0,0,6"
+                                    Click="btnRotate_Click"/>
+                            <Button x:Name="btnPlaceRandomly"
+                                    Content="Place Randomly"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="30"
+                                    FontWeight="Bold"
+                                    Padding="4,2"
+                                    Margin="0,0,0,6"
+                                    Click="btnPlaceRandomly_Click"/>
+                            <Button x:Name="btnClearBoard"
+                                    Content="Clear Board"
+                                    Style="{StaticResource DangerButton}"
+                                    Height="30"
+                                    FontWeight="Bold"
+                                    Padding="4,2"
+                                    Click="btnClearBoard_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <!-- log to help with software development, plan to turn it into a chat, or have the option to enable log with debug log enabled. will be able to add commands to help development. Though development is mostly finished.
+
+Also added ability to calculate accuracy. -->
+                    <DockPanel x:Name="CombatLogPanel"
+                               Grid.Row="0"
+                               Margin="0,0,0,8"
+                               Visibility="Collapsed">
+                        <!-- Running shot log, doubles as the accuracy readout -->
+                        <TextBlock x:Name="txtCombatLogHeader"
+                                   DockPanel.Dock="Top"
+                                   Text="COMBAT LOG  (0% ACC)"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource AmberBrush}"
+                                   Margin="0,0,0,6"/>
+                        <ListBox x:Name="lstCombatLog"
+                                 Background="{StaticResource BgBrush}"
+                                 BorderBrush="{StaticResource SubtleBorderBrush}"
+                                 Foreground="{StaticResource TextBrush}"
+                                 FontFamily="Consolas"
+                                 FontSize="11"/>
+                    </DockPanel>
+                    <Button x:Name="btnPrimaryTurn"
+                            Grid.Row="1"
+                            Content="DONE PLACING SHIPS"
+                            Style="{StaticResource PrimaryButton}"
+                            Height="36"
+                            FontWeight="Bold"
+                            Padding="4,2"
+                            Click="btnAction_Click"
+                            IsEnabled="False"/>
+                </Grid>
+            </Border>
+
+        </Grid>
+        <!-- Footer includes the game mode on the left, and then the 4 action buttons on the right side, rules, sooreboard, new game, and concede, stlyed in the red. concede only brings up the game has ended window. that is about it. -->
+        <!--Footer, clone of top bar with edits--> 
+        <Border Grid.Row="2"
+                Margin="4,0,4,0"
+                BorderBrush="{StaticResource SubtleBorderBrush}"
+                Background="{StaticResource CardBrush}"
+                BorderThickness="1"
+                CornerRadius="2"
+                Padding="14,8">
+            <DockPanel LastChildFill="False">
+                <TextBlock x:Name="txtFooterStats"
+                           DockPanel.Dock="Left"
+                           VerticalAlignment="Center"
+                           Foreground="{StaticResource MutedBrush}"
+                           Text="Mode: --"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="btnRules"
+                            Content="Rules"
+                            Style="{StaticResource SecondaryButton}"
+                            Padding="12,4"
+                            Margin="8,0,0,0"
+                            Click="btnRules_Click"/>
+                    <Button x:Name="btnScoreboard"
+                            Content="Scoreboard"
+                            Style="{StaticResource SecondaryButton}"
+                            Padding="12,4"
+                            Margin="8,0,0,0"
+                            Click="btnScoreboard_Click"/>
+                    <Button x:Name="btnNewGame"
+                            Content="New Game"
+                            Style="{StaticResource SecondaryButton}"
+                            Padding="12,4"
+                            Margin="8,0,0,0"
+                            Click="btnNewGame_Click"/>
+                    <Button x:Name="btnConcede"
+                            Content="Concede"
+                            Style="{StaticResource DangerButton}"
+                            Padding="12,4"
+                            Margin="8,0,0,0"
+                            Click="btnConcede_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
 </Window>
