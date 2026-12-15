@@ -229,6 +229,8 @@ namespace Game_Battleship
 
         #region click events
 
+        //TODO only hits seen on your ocean board are the ones that cause damage, misses are not showing
+
         // Keeps the core structure untouched while adding the PaintOceanTiles after the ship placement. This swaps the hard coded to the themebrushes MissTileBrush HitTileBrush and TextBrush. This also logs both misses and hits to the lstCombatLog.
         private async void tile_Click(object sender, RoutedEventArgs e)
         {
@@ -257,7 +259,6 @@ namespace Game_Battleship
                     {
                         actionButton.IsEnabled = true;
                         rotateButton.IsEnabled = true;
-                        //TODO BUG: An error message got thrown here when I was playing as 2 HumanPlayers at the end of the place ship phase
                     }
                 }
 
