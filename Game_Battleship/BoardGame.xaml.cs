@@ -64,6 +64,11 @@ namespace Game_Battleship
 
             changePlayerTwoVisibility();
 
+            if (game.PlayerOne is CPUPlayer)
+            {
+                changePlayerOneVisibility();
+            }
+
             // The xaml owns the buttons now
 
             actionButton = btnPrimaryTurn;
@@ -82,7 +87,9 @@ namespace Game_Battleship
             {
                 game.PlayerOne.PlaceShip();
                 PaintOceanTiles(game.PlayerOne.OceanBoard);
+
                 await Task.Delay(TimeSpan.FromSeconds(.1)); // removing this delay makes the RNG for boat placement for 2 CPU games the same
+
                 btnAction_Click(actionButton, new RoutedEventArgs());
             }
         }
@@ -94,8 +101,8 @@ namespace Game_Battleship
             {
                 game.PlayerTwo.PlaceShip();
                 PaintOceanTiles(game.PlayerTwo.OceanBoard);
+
                 btnAction_Click(actionButton, new RoutedEventArgs());
-                actionButton.IsEnabled = true;
             }
         }
 
@@ -613,13 +620,15 @@ namespace Game_Battleship
 
             //end game and update labels
 
-            //game.EndGame(game.PlayerOne, game.PlayerTwo);
-            //this.game.Scoreboard.UpdateScoreboard(game.PlayerOne, game.PlayerTwo);
-            //updateWinLabels();
+            game.EndGame(game.PlayerOne, game.PlayerTwo);
+            this.game.Scoreboard.UpdateScoreboard(game.PlayerOne, game.PlayerTwo);
+            updateWinLabels();
         }
 
         private async void btnAction_Click(object sender, RoutedEventArgs e)
         {
+
+            actionButton.IsEnabled = false;
 
             switch (game.getGameState())
             {
@@ -668,7 +677,6 @@ namespace Game_Battleship
                     CPUCheck();
                     break;
             }
-            actionButton.IsEnabled = false;
         }
 
         private void btnRotate_Click(object sender, RoutedEventArgs e)
@@ -779,6 +787,14 @@ namespace Game_Battleship
         #region changeVisibility
         private void changePlayerOneVisibility()
         {
+
+            if (game.PlayerOne is CPUPlayer)
+            {
+                P1OceanGrid.Visibility = Visibility.Collapsed;
+                P1TargetGrid.Visibility = Visibility.Collapsed;
+                return;
+            }
+
             if (game.PlayerOne is HumanPlayer || game.PlayerTwo is HumanPlayer)
             {
                 game.PlayerOne.OceanBoard.changeVisibilty();
@@ -794,6 +810,14 @@ namespace Game_Battleship
 
         private void changePlayerTwoVisibility()
         {
+
+            if (game.PlayerTwo is CPUPlayer)
+            {
+                P2OceanGrid.Visibility = Visibility.Collapsed;
+                P2TargetGrid.Visibility = Visibility.Collapsed;
+                return;
+            }
+
             if (game.PlayerOne is HumanPlayer || game.PlayerTwo is HumanPlayer)
             {
                 game.PlayerTwo.OceanBoard.changeVisibilty();
@@ -810,24 +834,39 @@ namespace Game_Battleship
 
         public async void CPUCheck()
         {
-            if(game.PlayerOne is CPUPlayer && game.getGameState() == "Player 1 attacking")
+            if (game.PlayerOne is CPUPlayer && game.getGameState() == "Player 1 attacking")
             {
-                ToggleTargetBoard(game.PlayerOne.TargetBoard);
-                //await Task.Delay(TimeSpan.FromSeconds(.7));
-                ToggleTargetBoard(game.PlayerOne.TargetBoard);
-                game.PlayerOne.CalculateAttack(game.PlayerTwo);
-                tile_Click(game.PlayerOne.TargetBoard.getTile(game.PlayerOne.LastAttackCol, game.PlayerOne.LastAttackRow), new RoutedEventArgs());
+                CPUPlayer cpu = (CPUPlayer)game.PlayerOne;
+
+                cpu.CalculateAttack(game.PlayerTwo);
+
+                if (cpu.LastAttackRow < 0 || cpu.LastAttackRow >= 10 || cpu.LastAttackCol < 0 || cpu.LastAttackCol >= 10)
+                {
+                    return;
+                }
+
+                tile_Click( cpu.TargetBoard.getTile(cpu.LastAttackRow, cpu.LastAttackCol), new RoutedEventArgs());
+
                 await Task.Delay(TimeSpan.FromSeconds(.2));
+
                 btnAction_Click(actionButton, new RoutedEventArgs());
             }
-            else if(game.PlayerTwo is CPUPlayer && game.getGameState() == "Player 2 attacking")
+
+            else if (game.PlayerTwo is CPUPlayer && game.getGameState() == "Player 2 attacking")
             {
-                ToggleTargetBoard(game.PlayerTwo.TargetBoard);
-                //await Task.Delay(TimeSpan.FromSeconds(.7));
-                ToggleTargetBoard(game.PlayerTwo.TargetBoard);
-                game.PlayerTwo.CalculateAttack(game.PlayerOne);
-                tile_Click(game.PlayerTwo.TargetBoard.getTile(game.PlayerTwo.LastAttackCol, game.PlayerTwo.LastAttackRow), new RoutedEventArgs());
+                CPUPlayer cpu = (CPUPlayer)game.PlayerTwo;
+
+                cpu.CalculateAttack(game.PlayerOne);
+
+                if (cpu.LastAttackRow < 0 || cpu.LastAttackRow >= 10 || cpu.LastAttackCol < 0 || cpu.LastAttackCol >= 10)
+                {
+                    return;
+                }
+
+                tile_Click(cpu.TargetBoard.getTile(cpu.LastAttackRow, cpu.LastAttackCol), new RoutedEventArgs());
+
                 await Task.Delay(TimeSpan.FromSeconds(.2));
+
                 btnAction_Click(actionButton, new RoutedEventArgs());
             }
         }

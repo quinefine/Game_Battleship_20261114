@@ -29,6 +29,11 @@ namespace Game_Battleship
 
         private readonly Difficulty difficulty;
 
+        public Difficulty CPUDifficulty
+        {
+            get { return this.difficulty; }
+        }
+
         //ongoing list of Tiles that have hit markers but the ship is not sunk
         private List<Tile> damagedNotSunk;
 
@@ -56,77 +61,33 @@ namespace Game_Battleship
         public override Ship CalculateAttack(Player target)
         {
             List<int> availableAttacks = new List<int>();
-            Tile attack = new Tile();
-            int row = 0;
-            int col = 0;
 
-
-            if (this.difficulty == Difficulty.Normal)
+            for (int row = 0; row < 10; row++)
             {
-                for (int currentRow = 0; currentRow < 10; currentRow++)
+                for (int col = 0; col < 10; col++)
                 {
-                    for (int currentColumn = 0; currentColumn < 10; currentColumn++)
+
+                    if (this.TargetBoard.GetCoordinateValue(row, col) == 0)
                     {
-
-                        //if (this.TargetBoard.GetCoordinateValue(currentRow, currentColumn) == 0)
-                        //{
-                        //    availableAttacks.Add(currentRow * 10 + currentColumn);
-                        //}
-
-                        if (this.TargetBoard.getTile(currentColumn, currentRow).Background == Brushes.Aqua)
-                        {
-                            availableAttacks.Add(currentRow * 10 + currentColumn);
-                        }
-
+                        availableAttacks.Add(row * 10 + col);
                     }
+
                 }
-
-                //removed the idk int variable that was here
-                //TODO this is throwing an error
-                int selectedTile = availableAttacks[rng.Next(0, availableAttacks.Count)];
-
-                this.LastAttackRow = selectedTile / 10;
-                this.LastAttackCol = selectedTile % 10;
-
-                return this.AttackTile(target, this.LastAttackRow, this.LastAttackCol);
             }
 
-
-            //if not on normal mode and no ships have been hit, an attack will be made that ensures there is enough ocean for the smallest of the opponents ship that has not been sunk
-            else if (ExtremeAttack(target) == null)
+            if (availableAttacks.Count == 0)
             {
-                attack = AdvancedAttack(target, out row, out col);
-                //repeats this method until it returns a tile
-                while (attack == null)
-                {
-                    attack = AdvancedAttack(target, out row, out col);
-                }
-
-                this.LastAttackRow = row;
-                this.LastAttackCol = col;
-
-                return this.AttackTile(target, this.LastAttackRow, this.LastAttackCol);
+                this.LastAttackRow = -1;
+                this.LastAttackCol = -1;
+                return null;
             }
 
-            //this runs if there is a hit ship that isnt sunk
-            else
-            {
+            int selectedTile = availableAttacks[rng.Next(availableAttacks.Count)];
 
-                //TODO the hunting isn't working, it might be a row/column mix up or my logic may be off
-                //TODO most likely off due to the change in the background colors of the tiles since the conditional statements depend on that
-                
-                //two extreme CPUs can go a whole game against each other without crashing
+            this.LastAttackRow = selectedTile / 10;
+            this.LastAttackCol = selectedTile % 10;
 
-                attack = ExtremeAttack(target)[0];
-
-                this.LastAttackCol = attack.AlphabetToNumber(attack.YLocation);
-                this.LastAttackRow = int.Parse(attack.XLocation);
-
-                return this.AttackTile(target, this.LastAttackRow, this.LastAttackCol);
-
-            }
-
-            
+            return this.AttackTile(target, this.LastAttackRow, this.LastAttackCol);
         }
 
         public bool RandomizeShipPlacement(Ship ship, Random rand)
