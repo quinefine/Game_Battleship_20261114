@@ -45,7 +45,7 @@ namespace Game_Battleship
 
         // Field for attack randomization
 
-        private readonly Random rng = new Random();
+        private static readonly Random rng = new Random();
 
         //public int LastAttackRow
         //{
@@ -62,16 +62,24 @@ namespace Game_Battleship
         {
             List<int> availableAttacks = new List<int>();
 
-            for (int row = 0; row < 10; row++)
+            if (this.difficulty == Difficulty.Extreme)
             {
-                for (int col = 0; col < 10; col++)
+                availableAttacks = SearchForNearbyShipTiles(target);
+            }
+
+            if (availableAttacks.Count == 0)
+            {
+                for (int row = 0; row < 10; row++)
                 {
-
-                    if (this.TargetBoard.GetCoordinateValue(row, col) == 0)
+                    for (int col = 0; col < 10; col++)
                     {
-                        availableAttacks.Add(row * 10 + col);
-                    }
 
+                        if (this.TargetBoard.GetCoordinateValue(row, col) == 0)
+                        {
+                            availableAttacks.Add(row * 10 + col);
+                        }
+
+                    }
                 }
             }
 
@@ -89,6 +97,97 @@ namespace Game_Battleship
 
             return this.AttackTile(target, this.LastAttackRow, this.LastAttackCol);
         }
+
+        // Searches for ships on tiles near a successful hit; SHOULD ONLY BE USED IN EXPERT MODE
+
+        public List<int> SearchForNearbyShipTiles(Player target)
+        {
+
+            List<int> coordinates = new List<int>();
+
+            for (int row = 0; row < 10; row++)
+            {
+                for (int col = 0; col < 10; col++)
+                {
+
+                    // Checks if the coordinates of the selected tile has been hit before
+
+                    if (this.TargetBoard.GetCoordinateValue(row, col) != 0)
+                    {
+
+                        int shipId = target.OceanBoard.GetCoordinateValue(row, col);
+
+                        // Validates the shipId of the ship being attacked 
+
+                        if (shipId >= 1 && shipId <= target.Ships.Length)
+                        {
+                            Ship hitShip = target.Ships[shipId - 1];
+
+                            if (!hitShip.IsSunk)
+                            {
+
+                                // Attacks all around the cell of the ship that was just struck
+
+                                if (hitShip.HitsTaken <= 1)
+                                {
+                                    AddUnattemptedTiles(coordinates, row - 1, col);
+                                    AddUnattemptedTiles(coordinates, row + 1, col);
+
+                                    AddUnattemptedTiles(coordinates, row, col - 1);
+                                    AddUnattemptedTiles(coordinates, row, col + 1);
+                                }
+
+                                // Attacks only atop and below the struck ship once the ship has been hit twice
+
+                                else if (hitShip.Orientation == 'V')
+                                {
+                                    AddUnattemptedTiles(coordinates, row - 1, col);
+                                    AddUnattemptedTiles(coordinates, row + 1, col);
+                                }
+
+                                // Attacks only left and right the struck ship once the ship has been hit twice
+
+                                else if (hitShip.Orientation == 'H')
+                                {
+                                    AddUnattemptedTiles (coordinates, row, col - 1);
+                                    AddUnattemptedTiles (coordinates, row, col + 1);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return coordinates;
+
+        }
+
+        // Searches for tiles that haven't been attacked yet; SHOULD ONLY BE USED IN EXPERT MODE
+
+        private void AddUnattemptedTiles(List<int> candidates, int row, int col)
+        {
+            
+            if (row >= 0 && row < 10 &&
+                col >= 0 && col < 10)
+            {
+
+                // Ensures that the same tile hasn't been hit
+                // A value of 0 means the tile has not been hit yet
+
+                if (this.TargetBoard.GetCoordinateValue(row, col) == 0)
+                {
+
+                    int tileIndex = row * 10 + col;
+
+                    if (!candidates.Contains(tileIndex))
+                    {
+                        candidates.Add(tileIndex);
+                    }
+                }
+
+            }
+
+        } 
 
         public bool RandomizeShipPlacement(Ship ship, Random rand)
         {
@@ -194,10 +293,10 @@ namespace Game_Battleship
 
         }
 
-        public override void PlaceShip() //places all ships at once
+        public override void PlaceShip()
         {
 
-            Random rand = new Random();
+            Random rand = rng;
             
                 foreach (Ship ship in this.Ships.OrderByDescending(s => s.Size))
                 {
@@ -205,6 +304,8 @@ namespace Game_Battleship
                 }
 
         }
+
+        /*
 
         public List<Tile> ExtremeAttack(Player opponent)
         {
@@ -414,6 +515,7 @@ namespace Game_Battleship
             return smallest;
         }
 
+        */
 
     }
 }
