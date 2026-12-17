@@ -155,13 +155,14 @@ namespace Game_Battleship
                 Player playerOne;
                 if (txtPlayerName.Visibility == Visibility.Visible)
                 {
-                    if (string.IsNullOrWhiteSpace(txtPlayerName.Text))
+                    if (!string.IsNullOrWhiteSpace(txtPlayerName.Text))
                     {
-                        playerOne = new HumanPlayer("Player 1", new Board(), new Board());
+                        playerOne = new HumanPlayer(txtPlayerName.Text, new Board(), new Board());
                     }
                     else
                     {
-                        playerOne = new HumanPlayer(txtPlayerName.Text, new Board(), new Board());
+                        MessageBox.Show("Please enter a name for Player 1.");
+                        return null;
                     }
 
                 }
@@ -179,13 +180,14 @@ namespace Game_Battleship
                 Player playerTwo;
                 if (txtPlayerName2.Visibility == Visibility.Visible)
                 {
-                    if (string.IsNullOrWhiteSpace(txtPlayerName2.Text))
+                    if (!string.IsNullOrWhiteSpace(txtPlayerName2.Text))
                     {
                         playerTwo = new HumanPlayer("Player 2", new Board(), new Board());
                     }
                     else
                     {
-                        playerTwo = new HumanPlayer(txtPlayerName2.Text, new Board(), new Board());
+                        MessageBox.Show("Please enter a name for Player 1.");
+                        return null;
                     }
 
                 }
