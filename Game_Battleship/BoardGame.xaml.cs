@@ -317,7 +317,7 @@ namespace Game_Battleship
 
                     if (targetedShip.IsSunk)
                     {
-                        Log($"{game.PlayerOne.Name} sank the {ShipLabel(targetedShip)}!");
+                        Log($"{game.PlayerOne.Name} sank {game.PlayerTwo.Name}'s {ShipLabel(targetedShip)}!");
                     }
 
                     int sunkShips = 0;
