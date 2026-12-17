@@ -54,11 +54,13 @@ namespace Game_Battleship
             //then the start game window will close and a new window with the player's ocean grid appears for them to place their ships
 
 
+            if (DeterminePlayer(1) != null && DeterminePlayer(2) != null)
+            {
+                BoardGame p1Ocean = new BoardGame(DeterminePlayer(1), DeterminePlayer(2));
+                p1Ocean.Show();
 
-            BoardGame p1Ocean = new BoardGame(DeterminePlayer(1), DeterminePlayer(2));
-            p1Ocean.Show();
-
-            this.Close();
+                this.Close();
+            }
         }
 
         private void SetPlayer1Human()
@@ -170,7 +172,7 @@ namespace Game_Battleship
                 {
                     CPUPlayer.Difficulty difficulty = (CPUPlayer.Difficulty)lbxDifficulty.SelectedIndex;
 
-                    playerOne = new CPUPlayer(difficulty.ToString() + " CPU", new Board(), new Board(), difficulty);
+                    playerOne = new CPUPlayer(difficulty + " CPU", new Board(), new Board(), difficulty);
                 }
 
                 return playerOne;
@@ -182,11 +184,11 @@ namespace Game_Battleship
                 {
                     if (!string.IsNullOrWhiteSpace(txtPlayerName2.Text))
                     {
-                        playerTwo = new HumanPlayer("Player 2", new Board(), new Board());
+                        playerTwo = new HumanPlayer(txtPlayerName2.Text, new Board(), new Board());
                     }
                     else
                     {
-                        MessageBox.Show("Please enter a name for Player 1.");
+                        MessageBox.Show("Please enter a name for Player 2.");
                         return null;
                     }
 
@@ -196,7 +198,7 @@ namespace Game_Battleship
                 {
                     CPUPlayer.Difficulty difficulty = (CPUPlayer.Difficulty)lbxDifficulty2.SelectedIndex;
 
-                    playerTwo = new CPUPlayer(difficulty.ToString() + " CPU", new Board(), new Board(), difficulty);
+                    playerTwo = new CPUPlayer(difficulty + " CPU", new Board(), new Board(), difficulty);
                 }
 
                 return playerTwo;
