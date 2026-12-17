@@ -61,7 +61,7 @@
               Margin="4,5,4,8" >
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="315" />
+                <ColumnDefinition Width="315" /> 
             </Grid.ColumnDefinitions>
             <Border Grid.Column="0"
                         Margin="0,0,10,0" 
@@ -169,7 +169,9 @@ this also holds the privacy overlay, and the targetlockbadge. -->
                     <Grid x:Name="ShipPlacementPanel" Grid.Row="0" Margin="0,0,0,8">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition/>
+                            <RowDefinition Height="37*"/>
+                            <RowDefinition Height="141*"/>
+                            <RowDefinition Height="104*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock x:Name="txtShipPreview"
@@ -183,7 +185,7 @@ this also holds the privacy overlay, and the targetlockbadge. -->
                                 BorderBrush="{StaticResource SubtleBorderBrush}"
                                 BorderThickness="1"
                                 Padding="8"
-                                Margin="0,0,0,8">
+                                Margin="0,0,0,8" Grid.RowSpan="3">
                             <StackPanel x:Name="ShipBlueprintPanel"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center">
@@ -196,7 +198,7 @@ this also holds the privacy overlay, and the targetlockbadge. -->
                             </StackPanel>
                         </Border>
                         <!-- Rotate, random placement and clear, all driven from the ui adapter region -->
-                        <StackPanel Grid.Row="2">
+                        <StackPanel Grid.Row="3" Margin="0,170,0,0">
                             <Button x:Name="btnRotateShip"
                                     Content="Rotate Ship"
                                     Style="{StaticResource SecondaryButton}"
@@ -257,7 +259,7 @@ Also added ability to calculate accuracy. -->
 
         </Grid>
         <!-- Footer includes the game mode on the left, and then the 4 action buttons on the right side, rules, sooreboard, new game, and concede, stlyed in the red. concede only brings up the game has ended window. that is about it. -->
-        <!--Footer, clone of top bar with edits--> 
+        <!--Footer, clone of top bar with edits-->
         <Border Grid.Row="2"
                 Margin="4,0,4,0"
                 BorderBrush="{StaticResource SubtleBorderBrush}"

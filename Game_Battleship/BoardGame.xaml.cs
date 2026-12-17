@@ -288,7 +288,7 @@ namespace Game_Battleship
                 }
 
             }
-
+            //player one attack
             else if (clickedTile.Location == "playerOneTarget" && game.getGameState() == "Player 1 attacking")
             {
                 Ship targetedShip = game.PlayerOne.AttackTile(game.PlayerTwo, row, column);
@@ -299,6 +299,11 @@ namespace Game_Battleship
                     clickedTile.Background = ThemeBrush("MissTileBrush");
                     clickedTile.Foreground = ThemeBrush("TextBrush");
                     clickedTile.Content = "Miss";
+                    //add painting of miss on other players board!
+                    Tile defenderTile = game.PlayerTwo.OceanBoard.getTile(row, column);
+                    defenderTile.Background = ThemeBrush("MissTileBrush");
+                    defenderTile.Foreground = ThemeBrush("TextBrush");
+                    defenderTile.Content = "Miss";
                     Log($"{game.PlayerOne.Name} fires {clickedTile.YLocation}{clickedTile.XLocation} - miss");
                 }
 
@@ -333,7 +338,6 @@ namespace Game_Battleship
                         game.SwitchTurn();
                     }
                 }
-
                 if (game.getGameState() != "GameOver")
                 {
                     game.setGameState("Inbetween 1");
@@ -346,7 +350,7 @@ namespace Game_Battleship
                 clickedTile.Click -= tile_Click;
 
             }
-
+            //logic for player 2 attack 
             else if (clickedTile.Location == "playerTwoTarget" && game.getGameState() == "Player 2 attacking")
             {
                 Ship targetedShip = game.PlayerTwo.AttackTile(game.PlayerOne, row, column);
@@ -357,6 +361,12 @@ namespace Game_Battleship
                     clickedTile.Background = ThemeBrush("MissTileBrush");
                     clickedTile.Foreground = ThemeBrush("TextBrush");
                     clickedTile.Content = "Miss";
+                    //add painting of miss on other players board!
+                    Tile defenderTile = game.PlayerOne.OceanBoard.getTile(row, column);
+                    defenderTile.Background = ThemeBrush("MissTileBrush");
+                    defenderTile.Foreground = ThemeBrush("TextBrush");
+                    defenderTile.Content = "Miss";
+                    
                     Log($"{game.PlayerTwo.Name} fires {clickedTile.YLocation}{clickedTile.XLocation} - miss");
                 }
                 else
