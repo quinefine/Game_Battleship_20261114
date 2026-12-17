@@ -633,10 +633,19 @@ namespace Game_Battleship
             }
 
             //end game and update labels
-
-            game.EndGame(game.PlayerOne, game.PlayerTwo);
-            this.game.Scoreboard.UpdateScoreboard(game.PlayerOne, game.PlayerTwo);
-            updateWinLabels();
+            if (game.getGameState() == "Player 2 attacking")
+            {
+                game.EndGame(game.PlayerOne, game.PlayerTwo);
+                this.game.Scoreboard.UpdateScoreboard(game.PlayerOne, game.PlayerTwo);
+                updateWinLabels();
+            }
+            else
+            {
+                game.EndGame(game.PlayerTwo, game.PlayerOne);
+                this.game.Scoreboard.UpdateScoreboard(game.PlayerTwo, game.PlayerOne);
+                updateWinLabels();
+            }
+            
         }
 
         private async void btnAction_Click(object sender, RoutedEventArgs e)
