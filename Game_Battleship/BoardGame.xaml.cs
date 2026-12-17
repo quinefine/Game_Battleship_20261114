@@ -653,6 +653,8 @@ namespace Game_Battleship
                 this.game.Scoreboard.UpdateScoreboard(game.PlayerTwo, game.PlayerOne);
                 updateWinLabels();
             }
+
+            this.Close();
             
         }
 
