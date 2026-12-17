@@ -166,12 +166,11 @@ this also holds the privacy overlay, and the targetlockbadge. -->
                     </Grid.RowDefinitions>
                     <!-- Placement panel remains TODO showing the ship orientation, still needs work, just moved the buttons for the vehicles into what turns into the log. -->
                     <!--NEW Ship placement panel, will be able to preview ship and its orientation-->
+                    <!--updating ui because the buttons can get clipped depending on ui scaling-->
                     <Grid x:Name="ShipPlacementPanel" Grid.Row="0" Margin="0,0,0,8">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="37*"/>
-                            <RowDefinition Height="141*"/>
-                            <RowDefinition Height="104*"/>
+                            <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock x:Name="txtShipPreview"
@@ -185,7 +184,7 @@ this also holds the privacy overlay, and the targetlockbadge. -->
                                 BorderBrush="{StaticResource SubtleBorderBrush}"
                                 BorderThickness="1"
                                 Padding="8"
-                                Margin="0,0,0,8" Grid.RowSpan="3">
+                                Margin="0,0,0,8">
                             <StackPanel x:Name="ShipBlueprintPanel"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center">
@@ -198,7 +197,7 @@ this also holds the privacy overlay, and the targetlockbadge. -->
                             </StackPanel>
                         </Border>
                         <!-- Rotate, random placement and clear, all driven from the ui adapter region -->
-                        <StackPanel Grid.Row="3" Margin="0,170,0,0">
+                        <StackPanel Grid.Row="2" Margin="0,170,0,0">
                             <Button x:Name="btnRotateShip"
                                     Content="Rotate Ship"
                                     Style="{StaticResource SecondaryButton}"
