@@ -210,6 +210,7 @@ namespace Game_Battleship
         #endregion
 
         // Redirects win count display from the old dynamiclabel controls straight to p1 header and p2 header using scoreboard.RecordedWinCount
+
         private void updateWinLabels()
         {
             txtP1Header.Text = $"{game.PlayerOne.Name}   Wins: {game.Scoreboard.RecordedWinCount(game.PlayerOne.Name)}";
@@ -318,6 +319,12 @@ namespace Game_Battleship
                     game.PlayerTwo.OceanBoard.getTile(row, column).Background = ThemeBrush("HitTileBrush");
                     game.PlayerTwo.OceanBoard.getTile(row, column).Foreground = ThemeBrush("TextBrush");
                     Log($"{game.PlayerOne.Name} fires {clickedTile.YLocation}{clickedTile.XLocation} - HIT ({ShipLabel(targetedShip)})");
+
+                    if (targetedShip.IsSunk)
+                    {
+                        Log($"{game.PlayerOne.Name} sank {game.PlayerTwo.Name}'s {ShipLabel(targetedShip)}!");
+                    }
+
                     int sunkShips = 0;
                     foreach (Ship s in game.PlayerTwo.Ships)
                     {
@@ -369,6 +376,7 @@ namespace Game_Battleship
                     
                     Log($"{game.PlayerTwo.Name} fires {clickedTile.YLocation}{clickedTile.XLocation} - miss");
                 }
+
                 else
                 {
                     shotsHit++;
@@ -380,6 +388,12 @@ namespace Game_Battleship
                     game.PlayerOne.OceanBoard.getTile(row, column).Background = ThemeBrush("HitTileBrush");
                     game.PlayerOne.OceanBoard.getTile(row, column).Foreground = ThemeBrush("TextBrush");
                     Log($"{game.PlayerTwo.Name} fires {clickedTile.YLocation}{clickedTile.XLocation} - HIT ({ShipLabel(targetedShip)})");
+
+                    if (targetedShip.IsSunk)
+                    {
+                        Log($"{game.PlayerTwo.Name} sank {game.PlayerOne.Name}'s {ShipLabel(targetedShip)}!");
+                    }
+
                     int sunkShips = 0;
                     foreach (Ship s in game.PlayerOne.Ships)
                     {
@@ -644,7 +658,7 @@ namespace Game_Battleship
             {
                 case "Player 1 placing":
                     game.setGameState("Player 2 placing");
-                    actionButton.Content = "Start game";
+                    actionButton.Content = "Start Game";
                     txtStatusBanner.Text = "Player 2: Place Ships";
                     UpdateShipPreview();
                     changePlayerOneVisibility();
@@ -653,7 +667,7 @@ namespace Game_Battleship
                     break;
                 case "Player 2 placing":
                     game.setGameState("Player 1 attacking");
-                    actionButton.Content = "Show board";
+                    actionButton.Content = "Show Board";
                     txtStatusBanner.Text = "Player 1: Attack";
                     // placement ui is done for the game
                     TargetLockBadge.Visibility = Visibility.Collapsed;
@@ -666,11 +680,11 @@ namespace Game_Battleship
                     break;
                 //case "Player 1 attacking":
                 //    game.setGameState("Inbetween 1");
-                //    actionButton.Content = "Show board";
+                //    actionButton.Content = "Show Board";
                 //    break;
                 case "Inbetween 1":
                     game.setGameState("Player 2 attacking");
-                    actionButton.Content = "Show board";
+                    actionButton.Content = "Show Board";
                     txtStatusBanner.Text = "Player 2: Attack";
                     changePlayerTwoVisibility();
                     CPUCheck();
@@ -681,7 +695,7 @@ namespace Game_Battleship
                 //    break;
                 case "Inbetween 2":
                     game.setGameState("Player 1 attacking");
-                    actionButton.Content = "Show board";
+                    actionButton.Content = "Show Board";
                     txtStatusBanner.Text = "Player 1: Attack";
                     changePlayerOneVisibility();
                     CPUCheck();
@@ -798,10 +812,22 @@ namespace Game_Battleship
         private void changePlayerOneVisibility()
         {
 
+            if (game.PlayerOne is CPUPlayer && game.PlayerTwo is CPUPlayer)
+            {
+                P1OceanGrid.Visibility = Visibility.Visible;
+                P1TargetGrid.Visibility = Visibility.Visible;
+
+                P2OceanGrid.Visibility = Visibility.Collapsed;
+                P2TargetGrid.Visibility = Visibility.Collapsed;
+
+                return;
+            }
+
             if (game.PlayerOne is CPUPlayer)
             {
                 P1OceanGrid.Visibility = Visibility.Collapsed;
                 P1TargetGrid.Visibility = Visibility.Collapsed;
+
                 return;
             }
 
@@ -821,10 +847,22 @@ namespace Game_Battleship
         private void changePlayerTwoVisibility()
         {
 
+            if (game.PlayerOne is CPUPlayer && game.PlayerTwo is CPUPlayer)
+            {
+                P2OceanGrid.Visibility = Visibility.Visible;
+                P2TargetGrid.Visibility = Visibility.Visible;
+
+                P1OceanGrid.Visibility = Visibility.Collapsed;
+                P1TargetGrid.Visibility = Visibility.Collapsed;
+
+                return;
+            }
+
             if (game.PlayerTwo is CPUPlayer)
             {
                 P2OceanGrid.Visibility = Visibility.Collapsed;
                 P2TargetGrid.Visibility = Visibility.Collapsed;
+
                 return;
             }
 
@@ -857,7 +895,7 @@ namespace Game_Battleship
 
                 tile_Click( cpu.TargetBoard.getTile(cpu.LastAttackRow, cpu.LastAttackCol), new RoutedEventArgs());
 
-                await Task.Delay(TimeSpan.FromSeconds(.2));
+                await Task.Delay(TimeSpan.FromSeconds(3));
 
                 btnAction_Click(actionButton, new RoutedEventArgs());
             }
@@ -875,7 +913,7 @@ namespace Game_Battleship
 
                 tile_Click(cpu.TargetBoard.getTile(cpu.LastAttackRow, cpu.LastAttackCol), new RoutedEventArgs());
 
-                await Task.Delay(TimeSpan.FromSeconds(.2));
+                await Task.Delay(TimeSpan.FromSeconds(3));
 
                 btnAction_Click(actionButton, new RoutedEventArgs());
             }
