@@ -302,7 +302,6 @@ namespace Game_Battleship
                     clickedTile.Content = "Miss";
                     //add painting of miss on other players board!
                     Tile defenderTile = game.PlayerTwo.OceanBoard.getTile(row, column);
-                    defenderTile.Background = ThemeBrush("MissTileBrush");
                     defenderTile.Foreground = ThemeBrush("TextBrush");
                     defenderTile.Content = "Miss";
                     Log($"{game.PlayerOne.Name} fires {clickedTile.YLocation}{clickedTile.XLocation} - miss");
@@ -370,7 +369,6 @@ namespace Game_Battleship
                     clickedTile.Content = "Miss";
                     //add painting of miss on other players board!
                     Tile defenderTile = game.PlayerOne.OceanBoard.getTile(row, column);
-                    defenderTile.Background = ThemeBrush("MissTileBrush");
                     defenderTile.Foreground = ThemeBrush("TextBrush");
                     defenderTile.Content = "Miss";
                     
