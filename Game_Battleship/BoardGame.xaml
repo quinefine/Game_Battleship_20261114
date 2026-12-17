@@ -83,47 +83,93 @@ this also holds the privacy overlay, and the targetlockbadge. -->
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
+                    <!--setup for the kiosk mode with an additional divider and column setup-->
+                    <!--colp2 starts at 0, it gets widened in kiosk mode-->
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="ColP1" Width="*"/>
+                        <ColumnDefinition x:Name="ColKioskDivider" Width="0"/>
+                        <ColumnDefinition x:Name="ColP2" Width="0"/>
+                    </Grid.ColumnDefinitions>
                     <!-- Only the active player's boards are visible; each pair shares one row -->
+                    <!--set grid column to 0--> 
                     <TextBlock x:Name="txtTargetHeading"
                                Grid.Row="0"
+                               Grid.Column="0"
                                HorizontalAlignment="Center"
                                FontWeight="Bold"
                                Foreground="{StaticResource AmberBrush}"
                                Text="TARGET GRID"/>
+                    <!--add target heading for player 2 for kiosk mode-->
+                    <TextBlock x:Name="txtP2TargetHeading"
+                               Grid.Row="0"
+                               Grid.Column="2"
+                               HorizontalAlignment="Center"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource AmberBrush}"
+                               Text="P2 TARGET GRID"
+                               Visibility="Collapsed"/>
+                    <!--stretched the separator across all of the columns now, for kiosk mode-->
                     <Separator Background ="{StaticResource CyanAccentBrush}"
-                                   Grid.Row="2" />
-                    <TextBlock
+                                   Grid.Row="2"
+                                   Grid.Column="0"
+                                   Grid.ColumnSpan="3" />
+                    <!--updated the columns-->
+                    <TextBlock x:Name="txtOceanHeading"
                                Padding="10,0"
                                Background="{StaticResource CardBrush}"
                                Grid.Row="2"
+                               Grid.Column="0"
                                HorizontalAlignment="Center"
                                FontWeight="Bold"
                                Foreground="{StaticResource CyanAccentBrush}"
                                Text="YOUR OCEAN"/>
-                    <!-- Viewbox scales the 10x10 boards down instead of clipping them -->
-                    <Viewbox Grid.Row="1" Stretch="Uniform" Margin="0,2">
-                        <Grid>
-                            <Grid x:Name="P1TargetGrid"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"/>
-                            <Grid x:Name="P2TargetGrid"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"/>
-                        </Grid>
+                    <!--add a player 2 ocean heading for kiosk mode, as well as a divider for each game-->
+                    <TextBlock x:Name="txtP2OceanHeading"
+                               Padding="10,0"
+                               Background="{StaticResource CardBrush}"
+                               Grid.Row="2"
+                               Grid.Column="2"
+                               HorizontalAlignment="Center"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource CyanAccentBrush}"
+                               Text="P2 OCEAN"
+                               Visibility="Collapsed"/>
+                    <Border x:Name="KioskDivider"
+                            Grid.Row="0"
+                            Grid.RowSpan="4"
+                            Grid.Column="1"
+                            Width="1"
+                            Margin="10,0"
+                            Background="{StaticResource SubtleBorderBrush}"
+                            Visibility="Collapsed"/>
+                    <!-- Viewbox scales the 10x10 boards down instead of clipping them -->  
+                    <!--split the viewbox into 4 separate ones for kiosk mode instead of sharing the viewboxes-->
+                    <Viewbox x:Name="P1TargetViewbox" Grid.Row="1" Grid.Column="0" Stretch="Uniform" Margin="0,2">
+                        <Grid x:Name="P1TargetGrid"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
                     </Viewbox>
-                    <Viewbox Grid.Row="3" Stretch="Uniform" Margin="0,2">
-                        <Grid>
-                            <Grid x:Name="P1OceanGrid"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"/>
-                            <Grid x:Name="P2OceanGrid"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"/>
-                        </Grid>
+                    <Viewbox x:Name="P2TargetViewbox" Grid.Row="1" Grid.Column="0" Stretch="Uniform" Margin="0,2">
+                        <Grid x:Name="P2TargetGrid"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+                    </Viewbox>
+                    <Viewbox x:Name="P1OceanViewbox" Grid.Row="3" Grid.Column="0" Stretch="Uniform" Margin="0,2">
+                        <Grid x:Name="P1OceanGrid"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+                    </Viewbox>
+                    <!--add the new kiosk mode elements to the privacy overlay, otherwise itll look weird in normal mode--> 
+                    <Viewbox x:Name="P2OceanViewbox" Grid.Row="3" Grid.Column="0" Stretch="Uniform" Margin="0,2">
+                        <Grid x:Name="P2OceanGrid"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
                     </Viewbox>
                     <!--Game start user places ships!-->
                     <Border x:Name="TargetLockBadge"
                                 Grid.Row="1"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="3"
                                 Background="{StaticResource BgBrush}"
                                 BorderBrush="{StaticResource StrongBorderBrush}"
                                 BorderThickness="1"
@@ -139,6 +185,8 @@ this also holds the privacy overlay, and the targetlockbadge. -->
                     <Border x:Name="PrivacyOverlay"
                                 Grid.Row="0"
                                 Grid.RowSpan="4"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="3"
                                 Background="{StaticResource BgBrush}"
                                 Visibility="Collapsed">
                         <TextBlock x:Name="txtPrivacyMsg"
@@ -291,8 +339,9 @@ Also added ability to calculate accuracy. -->
                             Padding="12,4"
                             Margin="8,0,0,0"
                             Click="btnNewGame_Click"/>
+                    <!--has to start as quit becasue the game should be quit before its conceeded during the placing phase-->
                     <Button x:Name="btnConcede"
-                            Content="Concede"
+                            Content="Quit"
                             Style="{StaticResource DangerButton}"
                             Padding="12,4"
                             Margin="8,0,0,0"

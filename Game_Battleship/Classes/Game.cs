@@ -74,12 +74,12 @@ namespace Game_Battleship
             winner.WinCount++;
             loser.LossCount++;
 
-            
+
 
             gameState = "GameOver";
 
-
-            if (PlayerOne is HumanPlayer || PlayerTwo is HumanPlayer)
+            //changed to && limits changeVisibility toggle to human vs human    
+            if (PlayerOne is HumanPlayer && PlayerTwo is HumanPlayer)
             {
                 if (winner == playerOne)
                 {

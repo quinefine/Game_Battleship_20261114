@@ -61,18 +61,32 @@ namespace Game_Battleship
 
             CreateBoard("playerOneTarget", P1TargetGrid, game.PlayerOne.TargetBoard);
             CreateBoard("playerTwoTarget", P2TargetGrid, game.PlayerTwo.TargetBoard);
-
-            changePlayerTwoVisibility();
-
-            if (game.PlayerOne is CPUPlayer)
+            //in kiosk mode, check to open all boards instead of just opening a single players
+            if (IsKioskMode())
             {
-                changePlayerOneVisibility();
+                ShowAllBoards();
+            }
+            else
+            {
+                changePlayerTwoVisibility();
+
+                if (game.PlayerOne is CPUPlayer)
+                {
+                    changePlayerOneVisibility();
+                }
             }
 
             // The xaml owns the buttons now
 
             actionButton = btnPrimaryTurn;
             rotateButton = btnRotateShip;
+            //update to action button since there is no purpose to it, it says kiosk mode 
+            //synchronization for the concede button text
+            if (IsKioskMode())
+            {
+                actionButton.Content = "Kiosk Mode";
+            }
+            UpdateConcedeButton();
 
             txtFooterStats.Text = $"Mode: {ModeName()}";
             UpdateShipPreview();
@@ -338,19 +352,38 @@ namespace Game_Battleship
                         game.EndGame(game.PlayerOne, game.PlayerTwo);
                         this.game.Scoreboard.UpdateScoreboard(game.PlayerOne, game.PlayerTwo);
                         updateWinLabels();
+                        //when the fifth ship sinks, game shows all boards 
+                        ShowAllBoards();
+                        //lockout action button
+                        actionButton.IsEnabled = false;
+                        //update concede to quit
+                        UpdateConcedeButton();
                     }
                     else
                     {
                         game.SwitchTurn();
                     }
                 }
+                //updated gamestate that includes prevention for show board for cpu 
                 if (game.getGameState() != "GameOver")
                 {
                     game.setGameState("Inbetween 1");
                     await Task.Delay(TimeSpan.FromSeconds(1.3));
-                    actionButton.IsEnabled = true;
-                    actionButton.Content = "Show Board";
-                    changePlayerOneVisibility();
+                    //brought in helper here skips hiding human board skips all the human vs human stuff
+                    if (IsHumanVsCpu())
+                    {
+                        if (game.PlayerOne is HumanPlayer && game.getGameState() != "GameOver")
+                        {
+                            btnAction_Click(actionButton, new RoutedEventArgs());
+                        }
+                    }
+                    //preserves the normal human vs human logic
+                    else if (!IsKioskMode())
+                    {
+                        actionButton.IsEnabled = true;
+                        actionButton.Content = "Show Board";
+                        changePlayerOneVisibility();
+                    }
                 }
 
                 clickedTile.Click -= tile_Click;
@@ -405,21 +438,35 @@ namespace Game_Battleship
                     {
                         game.EndGame(game.PlayerTwo, game.PlayerOne);
                         this.game.Scoreboard.UpdateScoreboard(game.PlayerTwo, game.PlayerOne);
+                        //same change as 354
                         updateWinLabels();
+                        ShowAllBoards();
+                        actionButton.IsEnabled = false;
+                        UpdateConcedeButton();
                     }
                     else
                     {
                         game.SwitchTurn();
                     }
                 }
-
+                //same new helper additions 
                 if (game.getGameState() != "GameOver")
                 {
                     game.setGameState("Inbetween 2");
                     await Task.Delay(TimeSpan.FromSeconds(1.3));
-                    actionButton.IsEnabled = true;
-                    actionButton.Content = "Show Board";
-                    changePlayerTwoVisibility();
+                    if (IsHumanVsCpu())
+                    {
+                        if (game.PlayerTwo is HumanPlayer && game.getGameState() != "GameOver")
+                        {
+                            btnAction_Click(actionButton, new RoutedEventArgs());
+                        }
+                    }
+                    else if (!IsKioskMode())
+                    {
+                        actionButton.IsEnabled = true;
+                        actionButton.Content = "Show Board";
+                        changePlayerTwoVisibility();
+                    }
                 }
 
                 clickedTile.Click -= tile_Click;
@@ -620,42 +667,64 @@ namespace Game_Battleship
                 PaintOceanTiles(currentBoard);
             }
         }
-
+        //modified 
         private void btnConcede_Click(object sender, RoutedEventArgs e)
         {
-            //concede closes the game
-            //ToDo: Prompt user with yes no to quit
-            //this.Close();
+            string state = game.getGameState();
 
-            //DEV TOOLS
-
-            //show all boards
-
-            //if (game.PlayerOne.OceanBoard.getTile(1, 1).Visibility == Visibility.Collapsed)
-            //{
-            //    changePlayerOneVisibility();
-            //}
-            if (game.PlayerTwo.OceanBoard.getTile(1, 1).Visibility == Visibility.Collapsed)
+            // Quit during ship placement with Yes/No confirmation
+            if (state == "Player 1 placing" || state == "Player 2 placing")
             {
-                changePlayerTwoVisibility();
+                //if quitting then it closes and doesnt update anything 
+                if (MessageBox.Show("Quit ship placement and close this game?", "Quit Game", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                {
+                    this.Close();
+                }
+                return;
+            }
+
+            // Close the window once the game is already over
+            if (state == "GameOver")
+            {
+                this.Close();
+                return;
+            }
+
+            // Concede during battle without closing the window
+            if (MessageBox.Show("Are you sure you want to concede?", "Concede", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                return;
             }
 
             //end game and update labels
-            if (game.getGameState() == "Player 2 attacking")
+            if (IsHumanVsCpu())
+            {
+                if (game.PlayerOne is HumanPlayer)
+                {
+                    game.EndGame(game.PlayerTwo, game.PlayerOne);
+                    this.game.Scoreboard.UpdateScoreboard(game.PlayerTwo, game.PlayerOne);
+                }
+                else
+                {
+                    game.EndGame(game.PlayerOne, game.PlayerTwo);
+                    this.game.Scoreboard.UpdateScoreboard(game.PlayerOne, game.PlayerTwo);
+                }
+            }
+            else if (state == "Player 2 attacking")
             {
                 game.EndGame(game.PlayerOne, game.PlayerTwo);
                 this.game.Scoreboard.UpdateScoreboard(game.PlayerOne, game.PlayerTwo);
-                updateWinLabels();
             }
             else
             {
                 game.EndGame(game.PlayerTwo, game.PlayerOne);
                 this.game.Scoreboard.UpdateScoreboard(game.PlayerTwo, game.PlayerOne);
-                updateWinLabels();
             }
 
-            this.Close();
-            
+            updateWinLabels();
+            ShowAllBoards();
+            actionButton.IsEnabled = false;
+            UpdateConcedeButton();
         }
 
         private async void btnAction_Click(object sender, RoutedEventArgs e)
@@ -676,15 +745,22 @@ namespace Game_Battleship
                     break;
                 case "Player 2 placing":
                     game.setGameState("Player 1 attacking");
-                    actionButton.Content = "Show Board";
+                    //action button labelled kioskmode
+                    actionButton.Content = IsKioskMode() ? "Kiosk Mode" : "Show Board";
                     txtStatusBanner.Text = "Player 1: Attack";
                     // placement ui is done for the game
                     TargetLockBadge.Visibility = Visibility.Collapsed;
                     ShipPlacementPanel.Visibility = Visibility.Collapsed;
                     CombatLogPanel.Visibility = Visibility.Visible;
-                    changePlayerTwoVisibility();
-                    await Task.Delay(TimeSpan.FromSeconds(1.3));
-                    changePlayerOneVisibility();
+                    //conditional logic for checking what players are playing
+                    //for preventing show board button from requiring clicks
+                    if (!(game.PlayerOne is CPUPlayer && game.PlayerTwo is HumanPlayer))
+                    {
+                        changePlayerTwoVisibility();
+                        await Task.Delay(TimeSpan.FromSeconds(1.3));
+                        changePlayerOneVisibility();
+                    }
+                    UpdateConcedeButton();
                     CPUCheck();
                     break;
                 //case "Player 1 attacking":
@@ -693,9 +769,13 @@ namespace Game_Battleship
                 //    break;
                 case "Inbetween 1":
                     game.setGameState("Player 2 attacking");
-                    actionButton.Content = "Show Board";
+                    actionButton.Content = IsKioskMode() ? "Kiosk Mode" : "Show Board";
                     txtStatusBanner.Text = "Player 2: Attack";
-                    changePlayerTwoVisibility();
+                    //using helper to check the player state
+                    if (!IsHumanVsCpu())
+                    {
+                        changePlayerTwoVisibility();
+                    }
                     CPUCheck();
                     break;
                 //case "Player 2 attacking":
@@ -704,9 +784,13 @@ namespace Game_Battleship
                 //    break;
                 case "Inbetween 2":
                     game.setGameState("Player 1 attacking");
-                    actionButton.Content = "Show Board";
+                    actionButton.Content = IsKioskMode() ? "Kiosk Mode" : "Show Board";
                     txtStatusBanner.Text = "Player 1: Attack";
-                    changePlayerOneVisibility();
+                    //this is the humanity check 
+                    if (!IsHumanVsCpu())
+                    {
+                        changePlayerOneVisibility();
+                    }
                     CPUCheck();
                     break;
             }
@@ -817,18 +901,87 @@ namespace Game_Battleship
 
         #endregion
 
+        // Helper for skipping privacy hiding in Human vs. CPU games
+        private bool IsHumanVsCpu()
+        {
+            return (game.PlayerOne is HumanPlayer && game.PlayerTwo is CPUPlayer)
+                || (game.PlayerOne is CPUPlayer && game.PlayerTwo is HumanPlayer);
+        }
+
+        // Helper for CPU vs CPU Kiosk mode
+        private bool IsKioskMode()
+        {
+            return game.PlayerOne is CPUPlayer && game.PlayerTwo is CPUPlayer;
+        }
+
+        // Forces a board visible without accidentally toggling an already-visible board hidden
+        private void EnsureBoardVisible(Board board)
+        {
+            if (board.getTile(0, 0).Visibility != Visibility.Visible)
+            {
+                board.changeVisibilty();
+            }
+        }
+
+        // Opens the 2x2 four-board layout for Kiosk mode and GameOver
+        //updates the new xaml we addeed see the .xaml 86-190
+        private void ShowAllBoards()
+        {
+            ColP1.Width = new GridLength(1, GridUnitType.Star);
+            ColKioskDivider.Width = GridLength.Auto;
+            ColP2.Width = new GridLength(1, GridUnitType.Star);
+            KioskDivider.Visibility = Visibility.Visible;
+
+            Grid.SetColumn(P2TargetViewbox, 2);
+            Grid.SetColumn(P2OceanViewbox, 2);
+
+            txtTargetHeading.Text = $"{(game.PlayerOne.Name ?? "Player 1").ToUpper()} TARGET";
+            txtOceanHeading.Text = $"{(game.PlayerOne.Name ?? "Player 1").ToUpper()} OCEAN";
+            txtP2TargetHeading.Text = $"{(game.PlayerTwo.Name ?? "Player 2").ToUpper()} TARGET";
+            txtP2OceanHeading.Text = $"{(game.PlayerTwo.Name ?? "Player 2").ToUpper()} OCEAN";
+            txtP2TargetHeading.Visibility = Visibility.Visible;
+            txtP2OceanHeading.Visibility = Visibility.Visible;
+
+            EnsureBoardVisible(game.PlayerOne.OceanBoard);
+            EnsureBoardVisible(game.PlayerOne.TargetBoard);
+            EnsureBoardVisible(game.PlayerTwo.OceanBoard);
+            EnsureBoardVisible(game.PlayerTwo.TargetBoard);
+
+            P1OceanGrid.Visibility = Visibility.Visible;
+            P1TargetGrid.Visibility = Visibility.Visible;
+            P2OceanGrid.Visibility = Visibility.Visible;
+            P2TargetGrid.Visibility = Visibility.Visible;
+
+            P1OceanGrid.IsHitTestVisible = false;
+            P1TargetGrid.IsHitTestVisible = false;
+            P2OceanGrid.IsHitTestVisible = false;
+            P2TargetGrid.IsHitTestVisible = false;
+        }
+
+        // Keeps the bottom-right button synced with the current game state
+        private void UpdateConcedeButton()
+        {
+            string state = game.getGameState();
+            if (state == "Player 1 placing" || state == "Player 2 placing")
+            {
+                btnConcede.Content = "Quit";
+            }
+            else if (state == "GameOver")
+            {
+                btnConcede.Content = "Close";
+            }
+            else
+            {
+                btnConcede.Content = "Concede";
+            }
+        }
+
         #region changeVisibility
         private void changePlayerOneVisibility()
         {
-
-            if (game.PlayerOne is CPUPlayer && game.PlayerTwo is CPUPlayer)
+            if (IsKioskMode())
             {
-                P1OceanGrid.Visibility = Visibility.Visible;
-                P1TargetGrid.Visibility = Visibility.Visible;
-
-                P2OceanGrid.Visibility = Visibility.Collapsed;
-                P2TargetGrid.Visibility = Visibility.Collapsed;
-
+                ShowAllBoards();
                 return;
             }
 
@@ -855,15 +1008,10 @@ namespace Game_Battleship
 
         private void changePlayerTwoVisibility()
         {
-
-            if (game.PlayerOne is CPUPlayer && game.PlayerTwo is CPUPlayer)
+            //kiosk mode check to show all boards 
+            if (IsKioskMode())
             {
-                P2OceanGrid.Visibility = Visibility.Visible;
-                P2TargetGrid.Visibility = Visibility.Visible;
-
-                P1OceanGrid.Visibility = Visibility.Collapsed;
-                P1TargetGrid.Visibility = Visibility.Collapsed;
-
+                ShowAllBoards();
                 return;
             }
 
@@ -902,11 +1050,14 @@ namespace Game_Battleship
                     return;
                 }
 
-                tile_Click( cpu.TargetBoard.getTile(cpu.LastAttackRow, cpu.LastAttackCol), new RoutedEventArgs());
+                tile_Click(cpu.TargetBoard.getTile(cpu.LastAttackRow, cpu.LastAttackCol), new RoutedEventArgs());
 
                 await Task.Delay(TimeSpan.FromSeconds(3));
-
-                btnAction_Click(actionButton, new RoutedEventArgs());
+                //stops cpucheck from calling btnAction_click after winning shot set to game over
+                if (game.getGameState() != "GameOver" && IsLoaded)
+                {
+                    btnAction_Click(actionButton, new RoutedEventArgs());
+                }
             }
 
             else if (game.PlayerTwo is CPUPlayer && game.getGameState() == "Player 2 attacking")
@@ -923,8 +1074,11 @@ namespace Game_Battleship
                 tile_Click(cpu.TargetBoard.getTile(cpu.LastAttackRow, cpu.LastAttackCol), new RoutedEventArgs());
 
                 await Task.Delay(TimeSpan.FromSeconds(3));
-
-                btnAction_Click(actionButton, new RoutedEventArgs());
+                //smae thing as line 951
+                if (game.getGameState() != "GameOver" && IsLoaded)
+                {
+                    btnAction_Click(actionButton, new RoutedEventArgs());
+                }
             }
         }
 
