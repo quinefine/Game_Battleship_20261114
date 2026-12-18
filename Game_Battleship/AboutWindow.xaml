@@ -22,7 +22,7 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock x:Name="txblVersion" Text="Version 3.0" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
                 <TextBlock Text="  |  " FontFamily="Consolas" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                <TextBlock x:Name="txblDate" Text="12/10/2026" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                <TextBlock x:Name="txblDate" Text="12/17/2026" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
             </StackPanel>
         </StackPanel>
 
@@ -30,7 +30,7 @@
             <StackPanel>
                 <TextBlock Text="DEVELOPERS" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AmberBrush}"/>
                 <Border Height="1" Margin="0,6,0,10" Background="{StaticResource SubtleBorderBrush}"/>
-                <TextBlock x:Name="txblDevelopers" Foreground="{StaticResource TextBrush}" FontSize="14" LineHeight="26" TextWrapping="Wrap"><Run Text="Michael Richmond"/><LineBreak/><Run Text="Natalie Borges Blondet"/><LineBreak/><Run Text="Landon Heezen"/><LineBreak/><Run Text="Quintin Nelson"/></TextBlock>
+                <TextBlock x:Name="txblDevelopers" Foreground="{StaticResource TextBrush}" FontSize="14" LineHeight="26" TextWrapping="Wrap"><Run Text="Landon Heezen"/><LineBreak/><Run Text="Michael Richmond"/><LineBreak/><Run Text="Natalie Borges Blondet"/><LineBreak/><Run Text="Quintin Nelson"/></TextBlock>
             </StackPanel>
         </Border>
 

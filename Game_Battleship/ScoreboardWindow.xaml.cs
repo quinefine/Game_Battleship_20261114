@@ -24,10 +24,6 @@ namespace Game_Battleship
             InitializeComponent();
         }
 
-        //TODO Add "Delete" and "Stats" buttons.
-        //Delete will remove a player from the scoreboard.
-        //Stats will give a more comprehensive look into the player's stats
-
         private void btnCloseScoreboard_Click(object sender, RoutedEventArgs e)
         {
             this.Close();

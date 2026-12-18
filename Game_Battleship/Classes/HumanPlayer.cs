@@ -11,9 +11,19 @@ namespace Game_Battleship
     public class HumanPlayer : Player
     {
 
+        // HumanPlayer constructor 
+
+        public HumanPlayer(string name, Board oceanBoard, Board targetBoard) : base(name, oceanBoard, targetBoard)
+        {
+
+        }
+
+        // Places ship on the desired board
+
         public override bool PlaceShip(Board oceanBoard, Ship ship, int row, int column)
         {
             bool isValidSpot = true;
+
             // Makes sure the ship is placed within the board radius
 
             if (ship.Orientation == 'V')
@@ -25,6 +35,7 @@ namespace Game_Battleship
                 }
 
                 // Checks if the space is already taken up by a ship
+
                 for (int i = 0; i < ship.Size; i++)
                 {
                     if (isValidSpot)
@@ -37,13 +48,16 @@ namespace Game_Battleship
                     }
                 }
 
-                //if ship spot is valid place ship
+                // If ship spot is valid place ship
+
                 if (isValidSpot)
                 {
                     if (ship.IsPlaced)
                     {
+
                         int ro = 0;
                         int co = 0;
+
                         foreach (int c in oceanBoard.Coordinates)
                         {
                             if (c == ship.Id)
@@ -52,7 +66,9 @@ namespace Game_Battleship
                                 oceanBoard.getTile(ro, co).Content = "";
                                 oceanBoard.getTile(ro, co).IsEnabled = true;
                             }
+
                             co++;
+
                             if (co == 10)
                             {
                                 co = 0;
@@ -60,6 +76,7 @@ namespace Game_Battleship
                             }
                         }
                     }
+
                     for (int i = 0; i < ship.Size; i++)
                     {
                         oceanBoard.SetCoordinates(row + i, column, ship.Id);
@@ -73,7 +90,9 @@ namespace Game_Battleship
 
             else
             {
+
                 // Makes sure the ship is placed within the board radius
+
                 if (column + (ship.Size) > 10)
                 {
                     isValidSpot = false;
@@ -81,6 +100,7 @@ namespace Game_Battleship
                 }
 
                 // Checks if the space is already taken up by a ship
+
                 for (int i = 0; i < ship.Size; i++)
                 {
                     if (isValidSpot)
@@ -99,8 +119,10 @@ namespace Game_Battleship
                 {
                     if (ship.IsPlaced)
                     {
+
                         int ro = 0;
                         int co = 0;
+
                         foreach (int c in oceanBoard.Coordinates)
                         {
                             if (c == ship.Id)
@@ -109,7 +131,9 @@ namespace Game_Battleship
                                 oceanBoard.getTile(ro, co).Content = "";
                                 oceanBoard.getTile(ro, co).IsEnabled = true;
                             }
+
                             co++;
+
                             if (co == 10)
                             {
                                 co = 0;
@@ -117,6 +141,7 @@ namespace Game_Battleship
                             }
                         }
                     }
+
                     for (int i = 0; i < ship.Size; i++)
                     {
                         oceanBoard.SetCoordinates(row, column + i, ship.Id);
@@ -129,10 +154,6 @@ namespace Game_Battleship
             }
 
             return isValidSpot;
-        }
-
-        public HumanPlayer(string name, Board oceanBoard, Board targetBoard) : base(name, oceanBoard, targetBoard)
-        {
 
         }
     }

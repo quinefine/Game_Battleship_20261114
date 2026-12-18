@@ -12,14 +12,14 @@ namespace Game_Battleship
     public class CPUPlayer : Player
     {
 
+        // CPUPlayer Constructor
+
         public CPUPlayer(string name, Board oceanBoard, Board targetBoard, Difficulty difficulty) : base(name, oceanBoard, targetBoard)
         {
-
             this.difficulty = difficulty;
-
         }
 
-        // Field for holding the difficulty options
+        // Field for holding the available difficulty options
 
         public enum Difficulty
         {
@@ -27,15 +27,22 @@ namespace Game_Battleship
             Extreme
         }
 
+        // Field for holding the selected difficulty options
+
         private readonly Difficulty difficulty;
+
+        // Returns the selected difficulty
 
         public Difficulty CPUDifficulty
         {
             get { return this.difficulty; }
         }
 
-        //ongoing list of Tiles that have hit markers but the ship is not sunk
+        // Ongoing list of Tiles that have hit markers but the ship is not sunk
+
         private List<Tile> damagedNotSunk;
+
+        // Return the lists of damaged ship
 
         public List<Tile> DamagedNotSunk
         {
@@ -47,16 +54,7 @@ namespace Game_Battleship
 
         private static readonly Random rng = new Random();
 
-        //public int LastAttackRow
-        //{
-        //    get;
-        //    private set;
-        //}
-        //public int LastAttackCol
-        //{
-        //    get;
-        //    private set;
-        //}
+        // Calculates the attack route that a CPU will take depending on the difficulty
 
         public override Ship CalculateAttack(Player target)
         {
@@ -189,6 +187,8 @@ namespace Game_Battleship
 
         } 
 
+        // Randomizes where the CPU player's ships will be placed on the board
+
         public bool RandomizeShipPlacement(Ship ship, Random rand)
         {
 
@@ -293,6 +293,8 @@ namespace Game_Battleship
 
         }
 
+        // Allows a player to place a ship on the board
+
         public override void PlaceShip()
         {
 
@@ -304,218 +306,5 @@ namespace Game_Battleship
                 }
 
         }
-
-        /*
-
-        public List<Tile> ExtremeAttack(Player opponent)
-        {
-            //ongoing list that gets rebuilt everytime its the CPU's turn
-            List<Tile> targetTiles = new List<Tile>();
-
-
-            //first the extreme cpu scans their target board to locate if they have hit any of the opponents ships
-            for (int currentRow = 0; currentRow < 10; currentRow++)
-            {
-                for (int currentColumn = 0; currentColumn < 10; currentColumn++)
-                {
-                    //if (this.TargetBoard.getTile(currentColumn, currentRow).Background == Brushes.Red)
-                    if (opponent.OceanBoard.getTile(currentColumn, currentRow).Background == Brushes.Red)
-                    {
-                        //if the ship isn't sunk
-                        if (!opponent.Ships[opponent.OceanBoard.GetCoordinateValue(currentRow, currentColumn)].IsSunk)
-                        {
-                            //get the orientation IF the ship has taken more than one hit (would be cheating if we got the orientation prior to that)
-                            if (opponent.Ships[opponent.OceanBoard.GetCoordinateValue(currentRow, currentColumn)]
-                                    .HitsTaken > 1)
-                            {
-
-                                if (opponent.Ships[opponent.OceanBoard.GetCoordinateValue(currentRow, currentColumn)]
-                                        .Orientation == 'V')
-                                {
-                                    //if the ship is vertical, check up and down on the column
-
-                                    if (this.TargetBoard.getTile(currentColumn + 1, currentRow).Background == Brushes.Aqua)
-                                    {
-                                        targetTiles.Add(this.TargetBoard.getTile(currentColumn + 1, currentRow));
-                                    }
-                                    if (this.TargetBoard.getTile(currentColumn - 1, currentRow).Background == Brushes.Aqua)
-                                    {
-                                        targetTiles.Add(this.TargetBoard.getTile(currentColumn - 1, currentRow));
-                                    }
-
-
-                                }
-                                else
-                                {
-
-                                    //this is for if the ship has more than 1 damage and is horizontal, so checking side to side on the row
-
-                                    if (this.TargetBoard.getTile(currentColumn, currentRow + 1).Background == Brushes.Aqua)
-                                    {
-                                        targetTiles.Add(this.TargetBoard.getTile(currentColumn, currentRow + 1));
-                                    }
-                                    if (this.TargetBoard.getTile(currentColumn, currentRow - 1).Background == Brushes.Aqua)
-                                    {
-                                        targetTiles.Add(this.TargetBoard.getTile(currentColumn, currentRow - 1));
-                                    }
-
-
-
-                                }
-                            }
-                            //else statement to add all the tiles around the 1 hit as available attacks
-                            else
-                            {
-                                //if the tiles around the hit are water, add them as targetTiles
-                                if (this.TargetBoard.getTile(currentColumn, currentRow + 1).Background == Brushes.Aqua)
-                                {
-                                    targetTiles.Add(this.TargetBoard.getTile(currentColumn, currentRow + 1));
-                                }
-                                if (this.TargetBoard.getTile(currentColumn, currentRow - 1).Background == Brushes.Aqua)
-                                {
-                                    targetTiles.Add(this.TargetBoard.getTile(currentColumn, currentRow - 1));
-                                }
-                                if (this.TargetBoard.getTile(currentColumn + 1, currentRow).Background == Brushes.Aqua)
-                                {
-                                    targetTiles.Add(this.TargetBoard.getTile(currentColumn + 1, currentRow));
-                                }
-                                if (this.TargetBoard.getTile(currentColumn - 1, currentRow).Background == Brushes.Aqua)
-                                {
-                                    targetTiles.Add(this.TargetBoard.getTile(currentColumn - 1, currentRow));
-                                }
-
-                            }
-
-                            //if the list isnt null, return it now instead of continuing to search through the board
-                            if (targetTiles.Count != 0)
-                            {
-                                return targetTiles;
-                            }
-                            
-                        }
-                        
-
-                    }
-
-                }
-
-            }
-
-            if (targetTiles.Count == 0)
-            {
-               
-                return null;
-                
-            }
-            
-            return targetTiles;
-
-        }
-
-        public Tile AdvancedAttack(Player opponent, out int r, out int c)
-        {
-            //generate a random number for the column and row
-            
-            r = rng.Next(0, 9);
-
-            //bool for flags
-
-            //enough room horizontally (changing r)
-            bool validH = true;
-
-            //enough room vertically (changing c)
-            bool validV = true;
-
-            
-            c = rng.Next(0, 9);
-
-            //run method to get smallest opponent ship size
-            int smallest = GetSmallest(opponent);
-
-            //if the tile at the given coordinates is water and is surrounded by
-            //enough water to fit the opponents smallest unsunk boat, then return that tile
-
-            //checks horizontally
-            for (int r1 = 0; r1 < smallest; r1++)
-            {
-                if (validH == true)
-                {
-                    if (r + r1 > 9 || this.TargetBoard.getTile(c, r + r1).Background != Brushes.Aqua)
-                    {
-                        //if either are false, the check is continued on the other end
-                        for (int r2 = r1; r2 < smallest; r2++)
-                        {
-                            if (validH == true)
-                            {
-                                if (r - r2 < 0 || this.TargetBoard.getTile(c, r - r2).Background != Brushes.Aqua)
-                                {
-                                    validH = false;
-                                }
-                            }
-
-                            
-                        }
-                    }
-                    
-                }
-            }
-
-            //checks vertically
-            for (int c1 = 0; c1 < smallest; c1++)
-            {
-                if (validV == true)
-                {
-                    if (c + c1 > 9 || this.TargetBoard.getTile(c + c1, r).Background != Brushes.Aqua)
-                    {
-                        for (int c2 = c1; c2 < smallest; c2++)
-                        {
-                            if (validV == true)
-                            {
-                                if (c - c2 < 0 || this.TargetBoard.getTile(c - c2, r).Background != Brushes.Aqua)
-                                {
-                                    validH = false;
-                                }
-                            }
-                            
-                        }
-
-                    }
-                        
-                }
-            }
-
-            //if both bools are false, returns null
-            if (validH == false && validV == false)
-            {
-                return null;
-            }
-
-            //return valid attack
-            return this.TargetBoard.getTile(c, r);
-
-        }
-
-        public int GetSmallest(Player opponent)
-        {
-            int smallest = 0;
-
-            foreach (Ship s in opponent.Ships)
-            {
-                if (!s.IsSunk)
-                {
-                    smallest = s.Size;
-                }
-
-                if (smallest != 0)
-                {
-                    return smallest;
-                }
-            }
-
-            return smallest;
-        }
-
-        */
-
     }
 }

@@ -10,14 +10,17 @@ namespace Game_Battleship
 {
     public class Tile : Button
     {
+
+        // Field to hold the row and column location of the tile
+
         private string xLocation;
         private string yLocation;
+
+        // Field to hold what board the tile is on
+
         private string location;
-        //public bool isChosen = false;
-        public void getLocation()
-        {
-            MessageBox.Show($"{this.yLocation}{this.xLocation}");
-        }
+
+        // Gets and sets the row and column location of the tile
 
         public string XLocation
         {
@@ -30,6 +33,8 @@ namespace Game_Battleship
             get { return this.yLocation; }
             set { this.yLocation = value; }
         }
+
+        // Gets and sets what board the tile is on
 
         public string Location
         {

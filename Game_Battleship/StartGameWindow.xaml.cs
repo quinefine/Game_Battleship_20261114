@@ -48,10 +48,10 @@ namespace Game_Battleship
 
         private void btnPlaceShips_Click(object sender, RoutedEventArgs e)
         {
-            //clicking place ships will take what is in the txtName field and save that as the players name if it is not null
-            //if null, player name is Player 1 or Player 2, but this is not needed yet
+            // Clicking place ships will take what is in the txtName field and save that as the players name if it is not null
+            // If null, player name is Player 1 or Player 2, but this is not needed yet
 
-            //then the start game window will close and a new window with the player's ocean grid appears for them to place their ships
+            // Then the start game window will close and a new window with the player's ocean grid appears for them to place their ships
 
 
             if (DeterminePlayer(1) != null && DeterminePlayer(2) != null)
@@ -65,13 +65,14 @@ namespace Game_Battleship
 
         private void SetPlayer1Human()
         {
-            //clicking human player makes the human player options available
-            //it has been a while but putting all the human options in one box would be more efficient as far as making everything visible/hidden
+            // Clicking human player makes the human player options available
+            // It has been a while but putting all the human options in one box would be more efficient as far as making everything visible/hidden
 
             lblPlayerName.Visibility = 0;
             txtPlayerName.Visibility = 0;
 
-            //human player button makes CPU options hidden again
+            // Human player button makes CPU options hidden again
+
             lblDifficulty.Visibility = Visibility.Collapsed;
             lbxDifficulty.Visibility = Visibility.Collapsed;
 
@@ -84,17 +85,17 @@ namespace Game_Battleship
 
         private void SetPlayer1CPU()
         {
-            //clicking CPU player button makes the difficulty options available
-            //next player button appears when setting up player 1
-
+            // Clicking CPU player button makes the difficulty options available
+            // Next player button appears when setting up player 1
 
             lblDifficulty.Visibility = 0;
             lbxDifficulty.Visibility = 0;
 
-            //maybe default difficulty to easy if one isnt chosen?
+            // Maybe default difficulty to easy if one isn't chosen?
 
 
-            //selecting cpu button makes the human options hidden
+            // Selecting cpu button makes the human options hidden
+
             lblPlayerName.Visibility = Visibility.Collapsed;
             txtPlayerName.Visibility = Visibility.Collapsed;
 
@@ -103,6 +104,7 @@ namespace Game_Battleship
                 btnPlaceShips.Visibility = Visibility.Visible;
                 btnStartCPUGame.Visibility = Visibility.Collapsed;
             }
+
             else if (lblDifficulty2.Visibility == Visibility.Visible)
             {
                 btnPlaceShips.Visibility = Visibility.Collapsed;
@@ -115,7 +117,8 @@ namespace Game_Battleship
             lblPlayerName2.Visibility = 0;
             txtPlayerName2.Visibility = 0;
 
-            //human player button makes CPU options hidden again
+            // Human player button makes CPU options hidden again
+
             lblDifficulty2.Visibility = Visibility.Collapsed;
             lbxDifficulty2.Visibility = Visibility.Collapsed;
 
@@ -132,7 +135,8 @@ namespace Game_Battleship
             lbxDifficulty2.Visibility = 0;
 
 
-            //selecting cpu button makes the human options hidden
+            // Selecting cpu button makes the human options hidden
+
             lblPlayerName2.Visibility = Visibility.Collapsed;
             txtPlayerName2.Visibility = Visibility.Collapsed;
 
@@ -141,6 +145,7 @@ namespace Game_Battleship
                 btnPlaceShips.Visibility = Visibility.Visible;
                 btnStartCPUGame.Visibility = Visibility.Collapsed;
             }
+
             else if (lblDifficulty.Visibility == Visibility.Visible)
             {
                 btnPlaceShips.Visibility = Visibility.Collapsed;
@@ -148,26 +153,45 @@ namespace Game_Battleship
             }
         }
 
+        // Determines which player is which
+
         private Player DeterminePlayer(int playerNumber)
         {
+
+            if (playerNumber == 1 && txtPlayerName.Visibility == Visibility.Visible && txtPlayerName.Text.Contains(","))
+            {
+                MessageBox.Show("Player names cannot contain commas.");
+
+                return null;
+            }
+
+            if (playerNumber == 2 && txtPlayerName2.Visibility == Visibility.Visible && txtPlayerName2.Text.Contains(","))
+            {
+                MessageBox.Show("Player names cannot contain commas.");
+
+                return null;
+            }
 
             if (playerNumber == 1)
             {
 
                 Player playerOne;
+
                 if (txtPlayerName.Visibility == Visibility.Visible)
                 {
                     if (!string.IsNullOrWhiteSpace(txtPlayerName.Text))
                     {
                         playerOne = new HumanPlayer(txtPlayerName.Text, new Board(), new Board());
                     }
+
                     else
                     {
                         MessageBox.Show("Please enter a name for Player 1.");
+
                         return null;
                     }
-
                 }
+
                 else
                 {
                     CPUPlayer.Difficulty difficulty = (CPUPlayer.Difficulty)lbxDifficulty.SelectedIndex;
@@ -177,18 +201,22 @@ namespace Game_Battleship
 
                 return playerOne;
             }
+
             else
             {
                 Player playerTwo;
+
                 if (txtPlayerName2.Visibility == Visibility.Visible)
                 {
                     if (!string.IsNullOrWhiteSpace(txtPlayerName2.Text))
                     {
                         playerTwo = new HumanPlayer(txtPlayerName2.Text, new Board(), new Board());
                     }
+
                     else
                     {
                         MessageBox.Show("Please enter a name for Player 2.");
+
                         return null;
                     }
 
@@ -204,6 +232,5 @@ namespace Game_Battleship
                 return playerTwo;
             }
         }
-        
     }
 }

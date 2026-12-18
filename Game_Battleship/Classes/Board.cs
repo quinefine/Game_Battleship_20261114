@@ -12,63 +12,73 @@ namespace Game_Battleship
     public class Board
     {
 
-        public Board()
-        {
-        }
-
         // Creates an array to hold the coordinates on the board
 
         private int[,] coordinates = new int[10, 10];
 
-        // Creates 2 lists to hold each players list of selectable ship buttons
+        // Holds the 2D array of tiles that constructs each player's boards
 
-        private readonly List<Button> PlayerOneShipButtons = new List<Button>();
-        private readonly List<Button> PlayerTwoShipButtons = new List<Button>();
+        private Tile[,] tiles = new Tile[10, 10];
 
+        // Stores the row and column labels
 
-        public void SetCoordinates(int row, int col, int value)
-        {
-            coordinates[row, col] = value;
-        }
+        private Label[,] labels = new Label[2, 10];
 
-        public int GetCoordinateValue(int row, int col)
-        {
-            return coordinates[row, col];
-        }
+        // Holds the boards's title 
+
+        private Label title;
+
+        // Holds each cell's status that determines whether or not a ship is there
 
         public int[,] Coordinates
         {
             get { return this.coordinates; }
         }
 
-        //Show team coordinate Labels array
-
-        private Tile[,] tiles = new Tile[10, 10];
-        public void addTile(Tile tile)
-        {
-            tiles[tile.AlphabetToNumber(tile.YLocation) - 1, int.Parse(tile.XLocation) - 1] = tile;
-        }
-        public Tile getTile(int x, int y)
-        {
-            return tiles[x, y];
-        }
+        // Holds the tile buttons
 
         public Tile[,] Tiles
         {
             get { return this.tiles; }
         }
-        private Label[,] labels = new Label[2, 10];
-        private Label title;
+
+        // Sets the coordinates of the tile
+
+        public void SetCoordinates(int row, int col, int value)
+        {
+            coordinates[row, col] = value;
+        }
+
+        // Returns the coordinates of the tile
+
+        public int GetCoordinateValue(int row, int col)
+        {
+            return coordinates[row, col];
+        }
+
+        // Adds a tile to the 2D tiles array
+
+        public void addTile(Tile tile)
+        {
+            tiles[tile.AlphabetToNumber(tile.YLocation) - 1, int.Parse(tile.XLocation) - 1] = tile;
+        }
+
+        // Returns the selected tile of choice
+
+        public Tile getTile(int x, int y)
+        {
+            return tiles[x, y];
+        }
+
+        // Sets the title for each board's label
 
         public void setTitle(Label titl)
         {
             title = titl;
         }
 
-        public Label getTitle()
-        {
-            return title;
-        }
+        // Stores row or column values in labels
+
         public void addLabel(Label label, bool isNumber, int num)
         {
             if (isNumber)
@@ -80,21 +90,23 @@ namespace Game_Battleship
                 labels[1, num] = label;
             }
         }
+
+        //
+
         public Label getLabel(bool isNumber, int num)
         {
             if (isNumber)
             {
                 return labels[0, num];
             }
+
             else
             {
                 return labels[1, num];
             }
         }
-        // Allows the user to place ships on the board
 
-
-        //Randomizes ship locations on a player's board
+        // Changes the visibility of the player's boards
 
         public void changeVisibilty()
         {
@@ -104,6 +116,7 @@ namespace Game_Battleship
                 {
                     tile.Visibility = Visibility.Visible;
                 }
+
                 else
                 {
                     tile.Visibility = Visibility.Hidden;
@@ -115,19 +128,111 @@ namespace Game_Battleship
                 {
                     label.Visibility = Visibility.Visible;
                 }
+
                 else
                 {
                     label.Visibility = Visibility.Hidden;
                 }
             }
+
             if (title.Visibility == Visibility.Hidden)
             {
                 title.Visibility = Visibility.Visible;
             }
+
             else
             {
                 title.Visibility = Visibility.Hidden;
             }
+        }
+
+        // Determines whether or not the highlighted ship placement 
+
+        public bool CanPreviewShip(int row, int col, int size, char orientation, int shipId)
+        {
+            if (row < 0 || row >= 10 || col < 0 || col >= 10)
+            {
+                return false;
+            }
+
+            if (orientation == 'H' && col + size > 10)
+            {
+                return false;
+            }
+
+            if (orientation == 'V' && row + size > 10)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < size; i++)
+            {
+                int r = orientation == 'V' ? row + i : row;
+                int c = orientation == 'H' ? col + i : col;
+
+                int value = GetCoordinateValue(r, c);
+
+                if (value != 0 && value != shipId)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+
+        }
+
+        public bool PlaceShipRandomly(Ship ship, Random rand)
+        {
+            for (int attempt = 0; attempt < 1000; attempt++)
+            {
+                ship.Orientation = rand.Next(2) == 0 ? 'H' : 'V';
+
+                int startRow = rand.Next(10);
+                int startCol = rand.Next(10);
+
+                if (ship.Orientation == 'V' && startRow + ship.Size > 10)
+                {
+                    continue;
+                }
+                if (ship.Orientation == 'H' && startCol + ship.Size > 10)
+                {
+                    continue;
+                }
+
+                bool valid = true;
+
+                for (int i = 0; i < ship.Size; i++)
+                {
+                    int r = ship.Orientation == 'V' ? startRow + i : startRow;
+                    int c = ship.Orientation == 'H' ? startCol + i : startCol;
+
+                    if (GetCoordinateValue(r, c) != 0)
+                    {
+                        valid = false;
+                        break;
+                    }
+
+                }
+
+                if (valid)
+                {
+                    for (int i = 0; i < ship.Size; i++)
+                    {
+                        int r = ship.Orientation == 'V' ? startRow + i : startRow;
+                        int c = ship.Orientation == 'H' ? startCol + i : startCol;
+
+                        SetCoordinates(r, c, ship.Id);
+                        getTile(r, c).Content = ship.Name;
+                    }
+
+                    return true;
+
+                }
+            }
+
+            return false;
+
         }
     }
 }

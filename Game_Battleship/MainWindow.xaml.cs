@@ -72,9 +72,11 @@ namespace Game_Battleship
         private void btnScoreboard_Click(object sender, RoutedEventArgs e)
         {
             string filePath = "Scoreboard.txt";
+
             FileInfo info = new FileInfo(filePath);
 
-            //if the file exists and is not empty
+            // If the file exists and is not empty
+
             if (File.Exists(filePath) && info.Length != 0)
             {
                 ScoreboardWindow scoreboard = new ScoreboardWindow();
@@ -103,7 +105,8 @@ namespace Game_Battleship
                 scoreboard.ShowDialog();
             }
 
-            //else a message box is displayed
+            // Else a message box is displayed
+
             else
             {
                 MessageBox.Show("No scores to show!");

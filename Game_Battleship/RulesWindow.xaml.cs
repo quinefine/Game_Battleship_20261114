@@ -26,7 +26,6 @@ namespace Game_Battleship
 
         private void btnCloseRules_Click(object sender, RoutedEventArgs e)
         {
-            //close the about page
             this.Close();
         }
     }

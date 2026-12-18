@@ -5,17 +5,23 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace Game_Battleship
 {
     public class Player
     {
+
+        // Player constructor
+
         public Player(string name, Board oceanBoard, Board targetBoard)
         {
             this.name = name;
             this.oceanBoard = oceanBoard;
             this.targetBoard = targetBoard;
         }
+
+        // Player constructor
 
         public Player(string name, int winCount, int lossCount)
         {
@@ -24,22 +30,30 @@ namespace Game_Battleship
             this.lossCount = lossCount;
         }
 
+        // Fields to hold a player's wins and losses
+
         private int winCount = 0;
         private int lossCount = 0;
 
+        // Fields to hold the player's previously attacked coordinates
+
+        public int LastAttackRow;
+        public int LastAttackCol;
+
+        // Field to hold a player's name
+
         private string name;
+
+        // Field to hold a player's victory status
 
         private bool wonGame = false;
 
-        private readonly List<Button> playerShipButtons = new List<Button>();
-
-        public List<Button> PlaceShipButtons
-        {
-            get { return playerShipButtons; }
-        }
+        // Fields to hold a player's ocean and target board
 
         private Board targetBoard;
         private Board oceanBoard;
+
+        // Holds the player's ships
 
         private Ship[] ships =
         {
@@ -50,9 +64,15 @@ namespace Game_Battleship
             new Ship { Name = "AC", Size = 5, Id = 5 }
         };
 
+        // Holds the player's currently selected ship
+
         private Ship currentShip;
 
+        // Holds the player's currently selected ship's orientation
+
         private char currentOrientation = 'V';
+
+        // Gets and sets the player's current ship
 
         public Ship CurrentShip
         {
@@ -60,13 +80,15 @@ namespace Game_Battleship
             set { this.currentShip = value; }
         }
 
+        // Gets and sets the player's current ship's orientation
+
         public char CurrentOrientation
         {
             get { return this.currentOrientation; }
             set { this.currentOrientation = value; }
         }
 
-        //Todo 
+        // Gets and sets the player's wins and losses
 
         public int WinCount
         {
@@ -80,6 +102,8 @@ namespace Game_Battleship
             set { this.lossCount = value; }
         }
 
+        // Gets and sets the player's ocean and target board
+
         public Board TargetBoard
         {
             get { return this.targetBoard; }
@@ -92,11 +116,15 @@ namespace Game_Battleship
             set { this.oceanBoard = value; }
         }
 
+        // Gets and sets the player's name
+
         public string Name
         {
             get { return this.name; }
             set { this.name = value; }
         }
+
+        // Gets and sets the player's ships
 
         public Ship[] Ships
         {
@@ -104,18 +132,23 @@ namespace Game_Battleship
             set { this.ships = value; }
         }
 
-        public void MarkWinner()
-        {
-            this.wonGame = true;
-        }
+        // Gets the play'er won game
 
         public bool WonGame
         {
             get { return this.wonGame; }
         }
 
-        public int LastAttackRow;
-        public int LastAttackCol;
+
+        // Marks the winner of the game
+
+        public void MarkWinner()
+        {
+            this.wonGame = true;
+        }
+
+
+        // Checks what board is being selected, what ship is being placed, and on what tile
 
         public virtual void PlaceShip()
         {
@@ -126,6 +159,40 @@ namespace Game_Battleship
         {
             MessageBox.Show("an error occurred \n a parent class virtual method fired");
             return false;
+        }
+
+        // Rotates the player's selected ship
+
+        public void RotateShip()
+        {
+            if (CurrentOrientation == 'V')
+            {
+                CurrentOrientation = 'H';
+            }
+
+            else
+            {
+                CurrentOrientation = 'V';
+            }
+        }
+
+        // Checks if all of the player's ships were placed
+
+        public bool CheckPlacePhaseEnd()
+        {
+
+            int placed = 0;
+
+            foreach (Ship s in this.Ships)
+            {
+                if (s.IsPlaced == true)
+                {
+                    placed++;
+                }
+            }
+
+            return placed == 5;
+
         }
 
         // Performs an attack on the opposing player's board
@@ -142,14 +209,40 @@ namespace Game_Battleship
             }
 
             Ship hitShip = target.ships[shipId - 1];
-            //hitShip.UpdateDamage();
+
             return hitShip;
         }
+
+        // SHOULD ONLY BE USED BY THE CPUPlayer SUBCLASS
 
         public virtual Ship CalculateAttack(Player target)
         {
             MessageBox.Show("an error occurred, a parent class method fired");
             return null;
+        }
+
+        // Wipes every tile, coordinate and placement flag for one player's ocean
+
+        public void ClearOceanBoard(Brush oceanBoard)
+        {
+            for (int r = 0; r < 10; r++)
+            {
+                for (int c = 0; c < 10; c++)
+                {
+                    OceanBoard.SetCoordinates(r, c, 0);
+
+                    Tile tile = OceanBoard.getTile(r, c);
+
+                    tile.Content = "";
+                    tile.IsEnabled = true;
+                    tile.Background = oceanBoard;
+                }
+            }
+
+            foreach (Ship ship in Ships)
+            {
+                ship.IsPlaced = false;
+            }
         }
     }
 }
